@@ -2,6 +2,7 @@
 // app/book/page.tsx
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { niceSlot } from "@/components/road/when";
 import Link from "next/link";
 import BookingCalendar, { type Slot } from "@/components/BookingCalendar";
 import { ArrowRight } from "@/components/lton/Icons";
@@ -53,24 +54,22 @@ const STEP_LABELS: { key: Step; label: string }[] = [
   { key: "details", label: "Details" },
 ];
 
-// ─── Step indicator: numbered plates joined by a road line ───────────────────
+// ─── Step indicator: a short road, the current step in the red lane ─────────
 function StepIndicator({ current }: { current: Step }) {
   const order: Step[] = ["service", "slot", "details"];
   const activeIdx = order.indexOf(current === "redirecting" ? "details" : current);
 
   return (
-    <ol className="l-stepper" aria-label="Booking steps">
+    <ol className="r-stepper" aria-label="Booking steps">
       {STEP_LABELS.map((s, i) => {
         const state = i < activeIdx ? "done" : i === activeIdx ? "active" : "todo";
         return (
           <li key={s.key} data-state={state} aria-current={state === "active" ? "step" : undefined}>
-            <span className="l-stepper__n">
-              {state === "done" ? (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2 7.5l3.2 3L12 3.5" stroke="currentColor" strokeWidth="2.4" />
-                </svg>
-              ) : i + 1}
-            </span>
+            {state === "done" && (
+              <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 7.5l3.2 3L12 3.5" stroke="currentColor" strokeWidth="2.6" />
+              </svg>
+            )}
             {s.label}
           </li>
         );
@@ -81,7 +80,7 @@ function StepIndicator({ current }: { current: Step }) {
 
 function Back({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="l-back">
+    <button type="button" onClick={onClick} className="r-back">
       <ArrowRight size={16} /> Back
     </button>
   );
@@ -152,21 +151,21 @@ function BookPageInner() {
   if (step === "service") {
     const hire = CAR_HIRE_OPTIONS.find((o) => o.slug === carHireSlug);
     return (
-      <div className="l-page l-flow">
+      <div className="r-page r-flow">
         <StepIndicator current="service" />
-        <h1 className="l-h2">Book a lesson.</h1>
-        <p className="l-lede">Choose a lesson to get started. You&apos;ll pick a time next.</p>
+        <h1 className="r-h2">Book a lesson.</h1>
+        <p className="r-lede">Choose a lesson to get started. You&apos;ll pick a time next.</p>
 
         {cancelled && (
-          <div className="l-notice" role="status" style={{ marginTop: 24 }}>
+          <div className="r-notice" role="status" style={{ marginTop: 24 }}>
             Payment cancelled. Your slot has not been reserved. Select a service to try again.
           </div>
         )}
 
         {SERVICE_GROUPS.map((group) => (
-          <div key={group.heading} className="l-svc-group">
+          <div key={group.heading} className="r-svc-group">
             <h2>{group.heading}</h2>
-            <div className="l-svc-list">
+            <div className="r-svc-list">
               {group.options.map((opt) => (
                 <button
                   key={opt.slug}
@@ -175,17 +174,17 @@ function BookPageInner() {
                     setSelectedSlot(null);
                     setStep(NO_SLOT_SERVICES.includes(opt.slug) ? "details" : "slot");
                   }}
-                  className="l-svc"
+                  className="r-svc"
                 >
                   <div>
-                    <div className="l-svc__name">
+                    <div className="r-svc__name">
                       {opt.label}
-                      {opt.tag && <span className="l-tag">{opt.tag}</span>}
+                      {opt.tag && <span className="r-tag">{opt.tag}</span>}
                     </div>
-                    <div className="l-svc__sub">{opt.subtitle ?? SERVICES[opt.slug].description}</div>
+                    <div className="r-svc__sub">{opt.subtitle ?? SERVICES[opt.slug].description}</div>
                   </div>
-                  <div className="l-svc__price l-num">{opt.price}</div>
-                  <span aria-hidden="true" className="l-svc__go"><ArrowRight /></span>
+                  <div className="r-svc__price">{opt.price}</div>
+                  <span aria-hidden="true" className="r-svc__go"><ArrowRight /></span>
                 </button>
               ))}
             </div>
@@ -193,20 +192,20 @@ function BookPageInner() {
         ))}
 
         {/* ── Car Hire: single row with dropdown ─────────────────────────── */}
-        <div className="l-svc-group">
+        <div className="r-svc-group">
           <h2>Car hire for your test</h2>
-          <div className="l-svc-list">
-            <div className="l-svc l-svc--hire">
+          <div className="r-svc-list">
+            <div className="r-svc r-svc--hire">
               <div>
-                <div className="l-svc__name">Car Hire for Test</div>
-                <div className="l-svc__sub" style={{ marginBottom: 12 }}>Choose your option:</div>
+                <div className="r-svc__name">Car Hire for Test</div>
+                <div className="r-svc__sub" style={{ marginBottom: 12 }}>Choose your option:</div>
               </div>
-              <div className="l-svc__price l-num" style={{ alignSelf: "start" }}>{hire?.price}</div>
-              <div className="l-svc__controls">
+              <div className="r-svc__price" style={{ alignSelf: "start" }}>{hire?.price}</div>
+              <div className="r-svc__controls">
                 <select
                   value={carHireSlug}
                   onChange={(e) => setCarHireSlug(e.target.value as ServiceSlug)}
-                  className="l-input"
+                  className="r-input"
                   aria-label="Pick a car-hire option"
                 >
                   {CAR_HIRE_OPTIONS.map((o) => (
@@ -222,7 +221,7 @@ function BookPageInner() {
                     setStep("slot");
                   }}
                   aria-label="Continue with this car-hire option"
-                  className="l-svc__go"
+                  className="r-svc__go"
                 >
                   <ArrowRight />
                 </button>
@@ -237,16 +236,16 @@ function BookPageInner() {
   // ── Slot selection ──────────────────────────────────────────────────────────
   if (step === "slot" && service && serviceConfig) {
     return (
-      <div className="l-page l-flow">
+      <div className="r-page r-flow">
         <StepIndicator current="slot" />
         <Back onClick={() => { setStep("service"); setSelectedSlot(null); }} />
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "4px 16px", margin: "8px 0 24px" }}>
-          <h1 className="l-h3" style={{ marginBottom: 0 }}>{serviceConfig.label}</h1>
-          <span className="l-svc__price l-num" style={{ fontSize: 30 }}>{formatPrice(serviceConfig.pricePence)}</span>
+        <div className="r-flow__title">
+          <h1 className="r-h2">{serviceConfig.label}</h1>
+          <span className="r-svc__price">{formatPrice(serviceConfig.pricePence)}</span>
         </div>
 
-        <div className="l-panel">
-          <p className="l-label" style={{ marginBottom: 16 }}>Choose a date, then a time</p>
+        <div className="r-panel">
+          <p className="r-label">Choose a date, then a time</p>
           <BookingCalendar
             serviceType={service}
             onSlotSelected={(slot) => setSelectedSlot(slot)}
@@ -254,14 +253,14 @@ function BookPageInner() {
         </div>
 
         {selectedSlot && (
-          <div className="l-selected">
+          <div className="r-selected">
             <div>
               <p>Selected slot</p>
-              <p className="l-num">
-                {selectedSlot.date} · {selectedSlot.start_time.slice(0, 5)}–{selectedSlot.end_time.slice(0, 5)}
+              <p>
+                {niceSlot(selectedSlot)}
               </p>
             </div>
-            <button onClick={() => setStep("details")} className="l-btn l-btn--red">
+            <button onClick={() => setStep("details")} className="r-btn">
               Continue <ArrowRight size={16} />
             </button>
           </div>
@@ -274,42 +273,42 @@ function BookPageInner() {
   if (step === "details" && service && serviceConfig) {
     const isBundle = NO_SLOT_SERVICES.includes(service);
     return (
-      <div className="l-page l-flow l-flow--narrow">
+      <div className="r-page r-flow r-flow--narrow">
         <StepIndicator current="details" />
         <Back onClick={() => setStep(isBundle ? "service" : "slot")} />
-        <h1 className="l-h3" style={{ margin: "8px 0 20px" }}>Your details</h1>
+        <h1 className="r-h2">Your details</h1>
 
         {/* Booking summary */}
-        <div className="l-summary">
-          <div className="l-summary__row">
+        <div className="r-summary">
+          <div className="r-summary__row">
             <span>Service</span>
             <span>{serviceConfig.label}</span>
           </div>
           {selectedSlot && (
-            <div className="l-summary__row">
+            <div className="r-summary__row">
               <span>Slot</span>
-              <span className="l-num">
-                {selectedSlot.date} · {selectedSlot.start_time.slice(0, 5)}–{selectedSlot.end_time.slice(0, 5)}
+              <span>
+                {niceSlot(selectedSlot)}
               </span>
             </div>
           )}
           {isBundle && (
-            <p className="l-hint">
+            <p className="r-hint">
               You&apos;ll receive a personal booking link by email to schedule your individual sessions.
             </p>
           )}
-          <div className="l-summary__row l-summary__total">
+          <div className="r-summary__row r-summary__total">
             <span>Total</span>
-            <span className="l-num">{formatPrice(serviceConfig.pricePence)}</span>
+            <span>{formatPrice(serviceConfig.pricePence)}</span>
           </div>
         </div>
 
         <form
           onSubmit={(e) => { e.preventDefault(); void handleCheckout(); }}
-          className="l-form"
+          className="r-form"
         >
-          <div className="l-field">
-            <label htmlFor="bk-name" className="l-label">
+          <div className="r-field">
+            <label htmlFor="bk-name" className="r-label">
               Full Name <i aria-hidden="true">*</i>
             </label>
             <input
@@ -319,13 +318,13 @@ function BookPageInner() {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="l-input"
+              className="r-input"
               placeholder="Your full name"
             />
           </div>
 
-          <div className="l-field">
-            <label htmlFor="bk-email" className="l-label">
+          <div className="r-field">
+            <label htmlFor="bk-email" className="r-label">
               Email Address <i aria-hidden="true">*</i>
             </label>
             <input
@@ -336,13 +335,13 @@ function BookPageInner() {
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="l-input"
+              className="r-input"
               placeholder="you@example.com"
             />
           </div>
 
-          <div className="l-field">
-            <label htmlFor="bk-phone" className="l-label">
+          <div className="r-field">
+            <label htmlFor="bk-phone" className="r-label">
               Phone Number <i aria-hidden="true">*</i>
             </label>
             <input
@@ -352,13 +351,13 @@ function BookPageInner() {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="l-input"
+              className="r-input"
               placeholder="+353 86 123 4567"
             />
           </div>
 
-          <div className="l-field">
-            <label htmlFor="bk-area" className="l-label">
+          <div className="r-field">
+            <label htmlFor="bk-area" className="r-label">
               Pickup area <i aria-hidden="true">*</i>
             </label>
             <select
@@ -366,7 +365,7 @@ function BookPageInner() {
               required
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="l-input"
+              className="r-input"
               style={{ cursor: "pointer" }}
             >
               <option value="" disabled>Pick your Dublin postcode</option>
@@ -376,7 +375,7 @@ function BookPageInner() {
               <option value="other">Other area (I&apos;ll contact you first)</option>
             </select>
             {area === "other" && (
-              <p className="l-notice l-notice--error" style={{ marginTop: 8, fontSize: 14 }}>
+              <p className="r-notice r-notice--error" style={{ marginTop: 8, fontSize: 14 }}>
                 <span>
                   We mainly cover D2, D4, D6, D6W, D8, D12, and D14.{" "}
                   <Link href="/contact" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>
@@ -388,8 +387,8 @@ function BookPageInner() {
             )}
           </div>
 
-          <div className="l-field">
-            <label htmlFor="bk-notes" className="l-label">
+          <div className="r-field">
+            <label htmlFor="bk-notes" className="r-label">
               Notes <em>(optional)</em>
             </label>
             <textarea
@@ -397,20 +396,20 @@ function BookPageInner() {
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="l-input"
+              className="r-input"
               style={{ minHeight: 88 }}
               placeholder="Anything the instructor should know…"
             />
           </div>
 
           {error && (
-            <p className="l-notice l-notice--error" role="alert">{error}</p>
+            <p className="r-notice r-notice--error" role="alert">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={submitting || area === "other" || !area}
-            className="l-btn l-btn--red l-btn--lg l-btn--block"
+            className="r-btn r-btn--lg r-btn--block"
           >
             {submitting
               ? "Redirecting to payment…"
@@ -419,8 +418,8 @@ function BookPageInner() {
               : `Pay ${formatPrice(serviceConfig.pricePence)} securely`}
           </button>
 
-          <p className="l-hint" style={{ textAlign: "center" }}>
-            Powered by Stripe · Card, Apple Pay &amp; Google Pay accepted
+          <p className="r-hint" style={{ textAlign: "center" }}>
+            Powered by Stripe. Card, Apple Pay and Google Pay accepted.
           </p>
         </form>
       </div>
@@ -430,18 +429,18 @@ function BookPageInner() {
   // ── Redirecting ─────────────────────────────────────────────────────────────
   if (step === "redirecting") {
     return (
-      <div className="l-page l-flow l-flow--narrow" style={{ paddingTop: 96, textAlign: "center" }} role="status">
-        <p className="l-h3" style={{ marginBottom: 10 }}>Redirecting to payment…</p>
-        <p className="l-hint">Please don&apos;t close this tab.</p>
+      <div className="r-page r-flow r-flow--narrow" style={{ paddingTop: 96, textAlign: "center" }} role="status">
+        <p className="r-h3" style={{ marginBottom: 10 }}>Redirecting to payment…</p>
+        <p className="r-hint">Please don&apos;t close this tab.</p>
       </div>
     );
   }
 
   return (
-    <div className="l-page l-flow" style={{ paddingTop: 96, textAlign: "center" }}>
-      <p className="l-body">
+    <div className="r-page r-flow" style={{ paddingTop: 96, textAlign: "center" }}>
+      <p className="r-body">
         Something went wrong.{" "}
-        <Link href="/book" className="l-link">
+        <Link href="/book" className="r-link">
           Start over
         </Link>
       </p>
@@ -453,8 +452,8 @@ export default function BookPage() {
   return (
     <Suspense
       fallback={
-        <div className="l-page l-flow" style={{ paddingTop: 96, textAlign: "center" }}>
-          <p className="l-body">Loading…</p>
+        <div className="r-page r-flow" style={{ paddingTop: 96, textAlign: "center" }}>
+          <p className="r-body">Loading…</p>
         </div>
       }
     >

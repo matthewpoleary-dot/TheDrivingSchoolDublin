@@ -16,7 +16,7 @@ const REVIEWS = [
     ),
     plainQuote:
       "Conor knows the test inside out and gives you clear, practical guidance on exactly what examiners are looking for. Thanks to his expert teaching I passed first time.",
-    attribution: "Awais A. · Local Guide · January 2026",
+    attribution: "Awais A., Local Guide, January 2026",
   },
   {
     quote: (
@@ -28,7 +28,7 @@ const REVIEWS = [
     ),
     plainQuote:
       "Conor is a very experienced and patient driving instructor that helped me go from zero driving experience to fully licenced. He gave me the confidence and tools to practise before the test.",
-    attribution: "David Downes · February 2026",
+    attribution: "David Downes, February 2026",
   },
   {
     quote: (
@@ -40,7 +40,7 @@ const REVIEWS = [
     ),
     plainQuote:
       "The best driving instructor you could ask for. After trying a few instructors, Conor had me ready for the test in a few short lessons. I could not recommend him more highly.",
-    attribution: "Robbie Glynn · July 2025",
+    attribution: "Robbie Glynn, July 2025",
   },
 ];
 

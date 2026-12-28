@@ -118,17 +118,17 @@ export default function BookingCalendar({ serviceType, onSlotSelected }: Props) 
   return (
     <div>
       {loading && slots.length === 0 && (
-        <p className="l-hint" role="status" style={{ textAlign: "center", padding: "24px 0" }}>
+        <p className="r-hint" role="status" style={{ textAlign: "center", padding: "24px 0" }}>
           Loading availability…
         </p>
       )}
 
       {/* Date strip: swipe on touch, arrows for a mouse */}
-      <div className="l-cal-strip">
-        <button type="button" className="l-cal-arrow l-cal-arrow--prev" aria-label="Earlier dates" onClick={() => scrollStrip(-1)}>
+      <div className="r-cal-strip">
+        <button type="button" className="r-cal-arrow r-cal-arrow--prev" aria-label="Earlier dates" onClick={() => scrollStrip(-1)}>
           <ArrowLeft size={16} />
         </button>
-        <div className="l-cal-grid" ref={stripRef}>
+        <div className="r-cal-grid" ref={stripRef}>
           {dateCards.map(({ date, dateStr, available }) => {
             const isSelected = selectedDate === dateStr;
             return (
@@ -151,7 +151,7 @@ export default function BookingCalendar({ serviceType, onSlotSelected }: Props) 
           })}
 
           {/* Show more dates: the last tile in the strip */}
-          <div className="l-cal-more">
+          <div className="r-cal-more">
             <button
               onClick={() => {
                 setDaysVisible((n) => n + DAY_INCREMENT);
@@ -167,31 +167,31 @@ export default function BookingCalendar({ serviceType, onSlotSelected }: Props) 
             </button>
           </div>
         </div>
-        <button type="button" className="l-cal-arrow l-cal-arrow--next" aria-label="Later dates" onClick={() => scrollStrip(1)}>
+        <button type="button" className="r-cal-arrow r-cal-arrow--next" aria-label="Later dates" onClick={() => scrollStrip(1)}>
           <ArrowRight size={16} />
         </button>
       </div>
 
       {/* Legend */}
-      <div className="l-legend">
+      <div className="r-legend">
         <span><i aria-hidden="true" /> Available</span>
         <span><i className="full" aria-hidden="true" /> Full</span>
       </div>
 
       {/* Time slots */}
       {selectedDate && (
-        <div className="l-times-wrap" key={selectedDate}>
-          <div className="l-times-head">
-            <h3>Pick a time</h3>
-            <span className="l-hint" style={{ fontWeight: 700 }}>Dublin time</span>
+        <div className="r-times-wrap" key={selectedDate}>
+          <div className="r-times-head">
+            <h2>Pick a time</h2>
+            <span className="r-hint" style={{ fontWeight: 700 }}>Dublin time</span>
           </div>
 
           {slotsForSelected.length === 0 ? (
-            <p className="l-hint">No slots available for this day.</p>
+            <p className="r-hint">No slots available for this day.</p>
           ) : (
             <>
-              <p className="l-hint">Booked times don&apos;t appear. Pick any time below.</p>
-              <div className="l-times">
+              <p className="r-hint">Booked times don&apos;t appear. Pick any time below.</p>
+              <div className="r-times">
                 {slotsForSelected.map((slot) => {
                   const isSelected = selectedSlot?.id === slot.id;
                   return (

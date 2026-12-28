@@ -1,4 +1,4 @@
-// components/FAQ.tsx — ruled rows with a +/× plate toggle, no cards
+// components/FAQ.tsx — questions beside their heading; each opens in place
 import { Plus } from "@/components/lton/Icons";
 
 type FAQItem = {
@@ -41,20 +41,20 @@ const FAQ_ITEMS: FAQItem[] = [
 
 export default function FAQ() {
   return (
-    <section aria-labelledby="faq-title">
-      <div className="l-group__head">
-        <h2 id="faq-title" className="l-h2">Asked, answered.</h2>
-        <p className="l-body">The questions learners ask most before booking.</p>
+    <section className="r-section r-side" aria-labelledby="faq-title">
+      <div className="r-side__head">
+        <h2 id="faq-title" className="r-h2">Asked, answered.</h2>
+        <p>The questions learners ask most before booking.</p>
       </div>
 
-      <div className="l-faq">
+      <div className="r-faq">
         {FAQ_ITEMS.map((item) => (
-          <details key={item.question} className="faq-row">
+          <details key={item.question}>
             <summary>
-              <span>{item.question}</span>
-              <span className="l-faq__icon" aria-hidden="true"><Plus /></span>
+              {item.question}
+              <span className="r-faq__icon" aria-hidden="true"><Plus size={18} /></span>
             </summary>
-            <p className="l-faq__answer">{item.answer}</p>
+            <p>{item.answer}</p>
           </details>
         ))}
       </div>

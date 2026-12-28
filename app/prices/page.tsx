@@ -1,8 +1,8 @@
 // app/prices/page.tsx
 import Link from "next/link";
 import FAQ from "@/components/FAQ";
-import FlipPlate from "@/components/lton/FlipPlate";
-import { ArrowRight } from "@/components/lton/Icons";
+import Band from "@/components/road/Band";
+import RedClose from "@/components/road/RedClose";
 import { SERVICES, formatPrice, type ServiceSlug } from "@/lib/pricing";
 
 type PriceRow = {
@@ -92,31 +92,29 @@ const CAR_HIRE: PriceRow[] = [
   },
 ];
 
-function Rows({ rows }: { rows: PriceRow[] }) {
+function Group({ id, title, intro, rows }: { id: string; title: string; intro?: string; rows: PriceRow[] }) {
   return (
-    <ul className="l-rows">
-      {rows.map((row) => (
-        <li key={row.service} className="l-row">
-          <div>
-            <h3 className="l-row__name">
-              {row.title}
-              {row.tag && <span className="l-tag">{row.tag}</span>}
-            </h3>
-            <p className="l-row__desc">{row.description}</p>
-            {row.note && <p className="l-row__note">{row.note}</p>}
-          </div>
-          <div className="l-row__price">
-            <strong className="l-num">{row.price}</strong>
-            <span>{row.unit}</span>
-          </div>
-          <div className="l-row__cta">
-            <Link href={`/book?service=${row.service}`} className="l-row__book">
-              Book this <ArrowRight size={16} />
+    <section id={id} className="r-table__group" aria-labelledby={`${id}-title`}>
+      <div className="r-table__head">
+        <h2 id={`${id}-title`} className="r-h3">{title}</h2>
+        {intro && <p>{intro}</p>}
+      </div>
+      <ul role="list">
+        {rows.map((row) => (
+          <li key={row.service}>
+            <Link href={`/book?service=${row.service}`} className="r-table__row r-table__row--full">
+              <span className="r-table__name">
+                <span className="r-table__title">{row.title}{row.tag && <em className="r-tag">{row.tag}</em>}</span>
+                <small>{row.description}</small>
+                {row.note && <small>{row.note}</small>}
+              </span>
+              <span className="r-table__price">{row.price}<small>{row.unit}</small></span>
+              <span className="r-table__go">Book this</span>
             </Link>
-          </div>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -128,63 +126,44 @@ export const metadata = {
 
 export default function PricesPage() {
   return (
-    <div className="l-page">
-      <header className="l-intro">
-        <p className="l-eyebrow">Prices</p>
-        <h1 className="l-h1">Every price, up front.</h1>
-        <p className="l-lede">Clear hourly rates and package deals. Pick one and pay securely online.</p>
-        <nav className="l-jump" aria-label="Jump to">
+    <div className="r-page">
+      <Band lines={["Every price,", "up front"]}>
+        <p>Clear hourly rates and package deals. Pick one and pay securely online.</p>
+        <nav className="r-jump" aria-label="Jump to">
           <a href="#lessons">Lessons</a>
           <a href="#edt">EDT programmes</a>
           <a href="#car-hire">Car hire</a>
           <a href="#faq">FAQ</a>
         </nav>
-      </header>
+      </Band>
 
-      <section id="lessons" className="l-group" aria-labelledby="lessons-title" style={{ scrollMarginTop: 96 }}>
-        <div className="l-group__head">
-          <h2 id="lessons-title" className="l-h3">Lessons</h2>
-        </div>
-        <Rows rows={PRIMARY} />
-      </section>
+      <div className="r-section r-table">
+        <Group id="lessons" title="Lessons" rows={PRIMARY} />
+        <Group
+          id="edt"
+          title="Essential Driver Training"
+          intro="The 12-lesson EDT programme is mandatory for new learner drivers in Ireland. We also offer the reduced 6-lesson option for eligible drivers."
+          rows={EDT_OPTIONS}
+        />
+        <Group
+          id="car-hire"
+          title="Car hire for your test"
+          intro="Roadworthy, fully insured car. Three options to suit you. Mon to Fri tests, Saturday on request."
+          rows={CAR_HIRE}
+        />
+        <p className="r-table__foot">
+          Prices include VAT where applicable. Questions?{" "}
+          <Link href="/contact" className="r-link">Get in touch</Link>.
+        </p>
+      </div>
 
-      <section id="edt" className="l-group" aria-labelledby="edt-title" style={{ scrollMarginTop: 96 }}>
-        <div className="l-group__head">
-          <h2 id="edt-title" className="l-h3">Essential Driver Training</h2>
-          <p className="l-body">
-            The 12-lesson EDT programme is mandatory for new learner drivers in Ireland.
-            We also offer the reduced 6-lesson option for eligible drivers.
-          </p>
-        </div>
-        <Rows rows={EDT_OPTIONS} />
-      </section>
-
-      <section id="car-hire" className="l-group" aria-labelledby="hire-title" style={{ scrollMarginTop: 96 }}>
-        <div className="l-group__head">
-          <h2 id="hire-title" className="l-h3">Car hire for your test</h2>
-          <p className="l-body">
-            Roadworthy, fully insured car. Three options to suit you. Mon to Fri tests, Saturday on request.
-          </p>
-        </div>
-        <Rows rows={CAR_HIRE} />
-      </section>
-
-      <div id="faq" className="l-group" style={{ scrollMarginTop: 96 }}>
+      <div id="faq" className="r-ruled">
         <FAQ />
       </div>
 
-      <section className="l-close" aria-labelledby="close-title">
-        <FlipPlate />
-        <h2 id="close-title" className="l-h2">Ready to book?</h2>
-        <p className="l-body">Pick your lesson, choose a slot, pay securely online.</p>
-        <Link href="/book" className="l-btn l-btn--red l-btn--lg">
-          Book a lesson <ArrowRight />
-        </Link>
-        <p className="l-body" style={{ marginTop: 6, fontSize: 15 }}>
-          Prices include VAT where applicable. Questions?{" "}
-          <Link href="/contact" className="l-link">Get in touch</Link>.
-        </p>
-      </section>
+      <RedClose id="close-title" lines={["Ready to", "book?"]}>
+        <p>Pick your lesson, choose a slot, pay securely online.</p>
+      </RedClose>
     </div>
   );
 }

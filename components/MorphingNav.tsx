@@ -1,12 +1,15 @@
 "use client";
 // components/MorphingNav.tsx: a flat full-width bar that becomes a floating sign plate on scroll.
-// On the homepage it starts transparent, sitting on the road. Phones get a menu button.
+// Where a page opens on the road, it starts transparent. Phones get a menu button.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wordmark from "@/components/road/Wordmark";
 
 const SCROLL_THRESHOLD = 8;
+
+// Pages that open on a strip of road, which the bar sits on until you scroll
+const BANDED = ["/prices", "/about", "/reviews", "/contact"];
 
 const LINKS = [
   { href: "/prices", label: "Prices" },
@@ -63,7 +66,7 @@ export default function MorphingNav() {
   }, [open]);
 
   return (
-    <header ref={header} className="r-nav" data-scrolled={scrolled} data-open={open} data-on-road={pathname === "/"}>
+    <header ref={header} className="r-nav" data-scrolled={scrolled} data-open={open} data-no-book={pathname.startsWith("/book")} data-on-road={pathname === "/" ? "home" : BANDED.includes(pathname) ? "band" : undefined}>
       <nav className="r-nav__shell" aria-label="Main">
         <Link href="/" className="r-nav__home" aria-label="The Driving School Dublin, Home">
           <Wordmark />
@@ -77,7 +80,7 @@ export default function MorphingNav() {
           ))}
         </div>
 
-        <Link href="/book" className="r-btn r-nav__book">Book a lesson</Link>
+        {!pathname.startsWith("/book") && <Link href="/book" className="r-btn r-nav__book">Book a lesson</Link>}
         <button
           ref={toggle}
           type="button"

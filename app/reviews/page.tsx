@@ -1,7 +1,8 @@
 // app/reviews/page.tsx
 import Link from "next/link";
-import { ArrowRight, Star } from "@/components/lton/Icons";
-import FlipPlate from "@/components/lton/FlipPlate";
+import { Star } from "@/components/lton/Icons";
+import Band from "@/components/road/Band";
+import RedClose from "@/components/road/RedClose";
 
 type Review = {
   name: string;
@@ -46,7 +47,7 @@ export const metadata = {
 
 function Stars({ count, size = 16 }: { count: number; size?: number }) {
   return (
-    <span className="l-rating__stars" role="img" aria-label={`${count} out of 5 stars`}>
+    <span className="r-stars" role="img" aria-label={`${count} out of 5 stars`}>
       {Array.from({ length: count }).map((_, i) => <Star key={i} size={size} />)}
     </span>
   );
@@ -74,50 +75,38 @@ export default function ReviewsPage() {
   };
 
   return (
-    <div className="l-page">
-      <header className="l-intro">
-        <p className="l-eyebrow">Reviews</p>
-        <h1 className="l-h1">From real learners.</h1>
-        <p className="l-lede">Verified Google reviews from Dublin learners who passed with Conor.</p>
-        <a className="l-rating-line" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
-          <span className="l-rating-line__score l-num">5.0</span>
-          <Stars count={5} />
-          <span>average, sourced from Google</span>
+    <div className="r-page">
+      <Band lines={["From real", "learners"]}>
+        <p>Verified Google reviews from Dublin learners who passed with Conor.</p>
+        <a className="r-rating" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+          5.0
+          <Stars count={5} size={19} />
+          <span className="r-rating__src">average on Google</span>
         </a>
-      </header>
+      </Band>
 
-      <section className="l-group l-reviews" aria-label="Reviews">
+      <section className="r-section r-reviews" aria-label="Reviews">
         {REVIEWS.map((r) => (
-          <article key={r.name} className="l-review l-reveal">
-            <div className="l-review__meta">
-              <Stars count={r.rating} />
-              <span>
+          <article key={r.name}>
+            <div className="r-reviews__who">
+              <Stars count={r.rating} size={22} />
+              <h2>{r.name}</h2>
+              <p>
+                {r.badge && <>{r.badge}, </>}
                 {new Date(r.date).toLocaleDateString("en-IE", { month: "long", year: "numeric" })}
-              </span>
+              </p>
             </div>
-            <p className="l-review__text">&ldquo;{r.text}&rdquo;</p>
-            <p className="l-review__who">
-              {r.name}
-              {r.badge && <span className="l-tag">{r.badge}</span>}
-            </p>
+            <p className="r-reviews__text">&ldquo;{r.text}&rdquo;</p>
           </article>
         ))}
+        <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="r-link r-reviews__all">
+          See all reviews on Google
+        </a>
       </section>
 
-      <section className="l-close" aria-labelledby="close-title">
-        <FlipPlate />
-        <h2 id="close-title" className="l-h2">Ready to join them?</h2>
-        <div className="l-close__ctas">
-          <Link href="/book" className="l-btn l-btn--red l-btn--lg">
-            Book a lesson <ArrowRight />
-          </Link>
-          <Link href="/prices" className="l-btn l-btn--line l-btn--lg">View prices</Link>
-        </div>
-        <p className="l-body" style={{ marginTop: 10, fontSize: 15 }}>
-          See all reviews on{" "}
-          <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="l-link">Google</a>.
-        </p>
-      </section>
+      <RedClose id="close-title" lines={["Ready to", "join them?"]}>
+        <p><Link href="/prices">See every price</Link>, or go straight to the calendar.</p>
+      </RedClose>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </div>

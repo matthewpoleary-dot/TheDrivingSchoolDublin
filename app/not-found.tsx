@@ -1,20 +1,19 @@
 // app/not-found.tsx: unknown paths still return 404, inside the site layout
 import Link from "next/link";
-import { ArrowRight } from "@/components/lton/Icons";
+import LaneArrow from "@/components/road/LaneArrow";
+import Painted from "@/components/road/Painted";
 
 export default function NotFound() {
   return (
-    <section className="l-page l-result">
-      <div className="l-result__mark" aria-hidden="true" style={{ color: "var(--red)", font: "700 36px/1 var(--display)" }}>
-        ?
-      </div>
-      <h1 className="l-h2">Wrong turn.</h1>
-      <p className="l-lede">This page could not be found.</p>
-      <div className="l-result__actions">
-        <Link href="/" className="l-btn l-btn--red l-btn--lg">
-          Back to home <ArrowRight />
-        </Link>
-        <Link href="/book" className="l-btn l-btn--line l-btn--lg">Book a lesson</Link>
+    <section className="r-page r-lost">
+      <LaneArrow turn />
+      <div>
+        <Painted as="h1" lines={["Wrong turn"]} />
+        <p>This page could not be found.</p>
+        <div className="r-actions">
+          <Link href="/" className="r-btn r-btn--lg">Back to home</Link>
+          <Link href="/book" className="r-btn r-btn--white r-btn--lg">Book a lesson</Link>
+        </div>
       </div>
     </section>
   );

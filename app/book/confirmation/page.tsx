@@ -3,7 +3,6 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight } from "@/components/lton/Icons";
 import { getServiceLabel } from "@/lib/services";
 
 type SessionData = {
@@ -33,8 +32,8 @@ function ConfirmationInner() {
 
   if (loading) {
     return (
-      <div className="l-page l-result" style={{ textAlign: "center" }} role="status">
-        <p className="l-body">Verifying your booking…</p>
+      <div className="r-page r-result" data-centre role="status">
+        <p className="r-body">Verifying your booking…</p>
       </div>
     );
   }
@@ -44,25 +43,25 @@ function ConfirmationInner() {
   const serviceLabel = serviceType ? getServiceLabel(serviceType) : "Lesson";
 
   return (
-    <section className="l-page l-result">
-      <div className="l-result__mark l-result__mark--ok" aria-hidden="true">
+    <section className="r-page r-result">
+      <div className="r-result__mark r-result__mark--ok" aria-hidden="true">
         <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
           <path d="M6 18l7.5 7L28 9" stroke="currentColor" strokeWidth="4.5" />
         </svg>
       </div>
-      <h1 className="l-display l-h2">Payment confirmed!</h1>
+      <h1 className="r-h2">Payment confirmed!</h1>
 
-      <dl className="l-facts">
+      <dl className="r-facts">
         <div><dt>Service</dt><dd>{serviceLabel}</dd></div>
         {session?.customer_email && (
           <div><dt>Confirmation sent to</dt><dd>{session.customer_email}</dd></div>
         )}
         {session?.amount_total != null && (
-          <div><dt>Amount paid</dt><dd className="l-num">€{(session.amount_total / 100).toFixed(2)}</dd></div>
+          <div><dt>Amount paid</dt><dd>€{(session.amount_total / 100).toFixed(2)}</dd></div>
         )}
       </dl>
 
-      <div className="l-next">
+      <div className="r-next">
         <h2>What happens next:</h2>
         {isEdtBundle ? (
           <ol>
@@ -80,13 +79,13 @@ function ConfirmationInner() {
         )}
       </div>
 
-      {error && <p className="l-notice l-notice--error" role="alert" style={{ marginTop: 20 }}>{error}</p>}
+      {error && <p className="r-notice r-notice--error" role="alert" style={{ marginTop: 20 }}>{error}</p>}
 
-      <div className="l-result__actions">
-        <Link href="/" className="l-btn l-btn--red l-btn--lg">
-          Back to home <ArrowRight />
+      <div className="r-result__actions">
+        <Link href="/" className="r-btn r-btn--lg">
+          Back to home
         </Link>
-        <Link href="/prices" className="l-btn l-btn--line l-btn--lg">
+        <Link href="/prices" className="r-btn r-btn--line r-btn--lg">
           View all prices
         </Link>
       </div>
@@ -97,8 +96,8 @@ function ConfirmationInner() {
 export default function ConfirmationPage() {
   return (
     <Suspense fallback={
-      <div className="l-page l-result" style={{ textAlign: "center" }}>
-        <p className="l-body">Loading…</p>
+      <div className="r-page r-result" data-centre>
+        <p className="r-body">Loading…</p>
       </div>
     }>
       <ConfirmationInner />

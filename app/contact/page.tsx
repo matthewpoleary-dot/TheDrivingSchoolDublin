@@ -1,6 +1,7 @@
 // app/contact/page.tsx
 import ContactForm from "@/components/ContactForm";
 import ContactOptions from "@/components/ContactOptions";
+import Band from "@/components/road/Band";
 
 export default function Contact() {
   const jsonLd = {
@@ -15,29 +16,19 @@ export default function Contact() {
   };
 
   return (
-    <div className="l-page">
-      <header className="l-intro">
-        <p className="l-eyebrow">Contact</p>
-        <h1 className="l-h1">Get in touch.</h1>
-        <p className="l-lede">A quick reply, usually within a few hours during business hours.</p>
-      </header>
+    <div className="r-page">
+      <Band lines={["Get in", "touch"]} wide>
+        <p>WhatsApp gets the fastest answer. Call or email if you prefer.</p>
+      </Band>
 
-      <section className="l-group">
-        <div className="l-split">
-          <div>
-            <h2 className="l-h3" style={{ fontSize: 28 }}>Send a message</h2>
-            <p className="l-hint" style={{ margin: "8px 0 22px" }}>
-              Fill out the form and we&apos;ll be in touch shortly.
-            </p>
-            <ContactForm />
-          </div>
+      <ContactOptions />
 
-          <div>
-            <h2 className="l-h3" style={{ fontSize: 28 }}>Or reach out directly</h2>
-            <p className="l-hint" style={{ margin: "8px 0 18px" }}>Skip the form and talk to us now.</p>
-            <ContactOptions />
-          </div>
+      <section className="r-section r-side" aria-labelledby="form-title">
+        <div className="r-side__head">
+          <h2 id="form-title" className="r-h2">Or send a message.</h2>
+          <p>Fill out the form and we&apos;ll be in touch shortly.</p>
         </div>
+        <ContactForm />
       </section>
 
       <script

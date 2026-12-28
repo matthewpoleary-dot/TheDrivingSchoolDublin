@@ -68,14 +68,14 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="l-form">
+    <form onSubmit={handleSubmit} className="r-form">
       {status === "success" && (
-        <div className="l-notice l-notice--ok" role="status">
+        <div className="r-notice r-notice--ok" role="status">
           <span><strong>Message sent!</strong> We&apos;ll get back to you soon.</span>
         </div>
       )}
       {status === "error" && (
-        <div className="l-notice l-notice--error" role="alert">
+        <div className="r-notice r-notice--error" role="alert">
           <span><strong>Error:</strong> {errorMessage}</span>
         </div>
       )}
@@ -87,83 +87,83 @@ export default function ContactForm() {
           onChange={(e) => handleChange("company", e.target.value)} tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="l-field">
-        <label htmlFor="name" className="l-label">
+      <div className="r-field">
+        <label htmlFor="name" className="r-label">
           Full Name <i aria-hidden="true">*</i>
         </label>
         <input
           type="text" id="name" value={formData.name} autoComplete="name"
           onChange={(e) => handleChange("name", e.target.value)}
-          className="l-input" aria-invalid={!!errors.name}
+          className="r-input" aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
           placeholder="John Smith"
         />
-        {errors.name && <p id="name-error" className="l-error">{errors.name}</p>}
+        {errors.name && <p id="name-error" className="r-error">{errors.name}</p>}
       </div>
 
-      <div className="l-field">
-        <label htmlFor="email" className="l-label">
+      <div className="r-field">
+        <label htmlFor="email" className="r-label">
           Email <i aria-hidden="true">*</i>
         </label>
         <input
           type="email" id="email" value={formData.email} autoComplete="email" inputMode="email"
           onChange={(e) => handleChange("email", e.target.value)}
-          className="l-input" aria-invalid={!!errors.email}
+          className="r-input" aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
           placeholder="john@example.com"
         />
-        {errors.email && <p id="email-error" className="l-error">{errors.email}</p>}
+        {errors.email && <p id="email-error" className="r-error">{errors.email}</p>}
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-[18px]">
-        <div className="l-field">
-          <label htmlFor="phone" className="l-label">
+      <div className="r-form__pair">
+        <div className="r-field">
+          <label htmlFor="phone" className="r-label">
             Phone <em>(optional)</em>
           </label>
           <input
             type="tel" id="phone" value={formData.phone} autoComplete="tel"
             onChange={(e) => handleChange("phone", e.target.value)}
-            className="l-input"
+            className="r-input"
             placeholder="+353 86 123 4567"
           />
         </div>
-        <div className="l-field">
-          <label htmlFor="subject" className="l-label">
+        <div className="r-field">
+          <label htmlFor="subject" className="r-label">
             Subject <em>(optional)</em>
           </label>
           <input
             type="text" id="subject" value={formData.subject}
             onChange={(e) => handleChange("subject", e.target.value)}
-            className="l-input"
+            className="r-input"
             placeholder="e.g. EDT lessons, Pre-test"
           />
         </div>
       </div>
 
-      <div className="l-field">
-        <label htmlFor="message" className="l-label">
+      <div className="r-field">
+        <label htmlFor="message" className="r-label">
           Message <i aria-hidden="true">*</i>
         </label>
         <textarea
           id="message" value={formData.message}
           onChange={(e) => handleChange("message", e.target.value)}
           rows={5}
-          className="l-input" aria-invalid={!!errors.message}
+          className="r-input" aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "message-error" : undefined}
           placeholder="Tell us about your requirements..."
         />
-        {errors.message && <p id="message-error" className="l-error">{errors.message}</p>}
+        {errors.message && <p id="message-error" className="r-error">{errors.message}</p>}
       </div>
 
       <button
         type="submit"
         disabled={status === "sending"}
-        className="l-btn l-btn--red l-btn--lg l-btn--block"
+        className="r-btn r-btn--lg r-btn--block"
       >
         {status === "sending" ? "Sending…" : "Send message"}
       </button>
 
-      <p className="l-hint" style={{ textAlign: "center" }}>
+      <p className="r-hint" style={{ textAlign: "center" }}>
         We typically respond within a few hours during business hours.
       </p>
     </form>
