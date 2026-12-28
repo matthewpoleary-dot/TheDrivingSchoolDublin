@@ -3,13 +3,13 @@ import Link from "next/link";
 import StickyCTA from "@/components/StickyCTA";
 import ReviewCarousel from "@/components/ReviewCarousel";
 import RotatingWord from "@/components/RotatingWord";
-import PriceTiles from "@/components/lton/PriceTiles";
 import FlipPlate from "@/components/lton/FlipPlate";
-import PhotoSlot from "@/components/lton/PhotoSlot";
-import HeroPhoto from "@/components/lton/HeroPhoto";
-import { ArrowRight, Star } from "@/components/lton/Icons";
+import { Star } from "@/components/lton/Icons";
+import Horizon from "@/components/road/Horizon";
+import LaneArrow from "@/components/road/LaneArrow";
+import Painted from "@/components/road/Painted";
+import PriceTable from "@/components/road/PriceTable";
 import { SERVICES, formatPrice } from "@/lib/pricing";
-import { photo } from "@/components/lton/photos";
 
 export const metadata = {
   title: "Driving Lessons Dublin | RSA-Approved ADI | The Driving School Dublin",
@@ -19,42 +19,18 @@ export const metadata = {
 
 const GOOGLE_REVIEWS_URL = "https://share.google/Gz174ck7VeSpDSx5L";
 
-// Photos appear as soon as their files land in /public/photos/ (see DESIGN.md).
-const HERO_PHOTO = photo("hero.jpg");
-const HERO_PHOTO_TALL = photo("hero-portrait.jpg");
-const CONOR_PHOTO = photo("conor.jpg");
-
-const CENTRES = ["Dún Laoghaire", "Tallaght", "Churchtown"];
-
-const TRUST = [
-  { title: "5.0 on Google", text: "From 54 reviews" },
-  { title: "Former RSA tester", text: "Dún Laoghaire, Tallaght and Churchtown" },
-  { title: "Manual or automatic", text: "Dual-control car, or your own automatic" },
-  { title: "Mon to Sat, 8am to 6pm", text: "Lessons across Dublin" },
+const LANE = [
+  { href: "/book?service=edt-bundle", name: "All 12 EDT lessons", detail: "Paid once, booked as you go", price: formatPrice(SERVICES["edt-bundle"].pricePence) },
+  { href: "/book?service=pre-test", name: "Pre-test lesson", detail: "Mock test route", price: formatPrice(SERVICES["pre-test"].pricePence) },
+  { href: "/book?service=standard", name: "One lesson", detail: "60 minutes", price: formatPrice(SERVICES.standard.pricePence) },
+  { href: "/prices#car-hire", name: "Car for your test", detail: "Three options", price: formatPrice(SERVICES["car-hire-centre"].pricePence), from: true },
 ];
 
 const STEPS = [
-  {
-    title: "Pick your lesson",
-    desc: "Standard hour, EDT bundle, pre-test, or car hire for test day.",
-  },
-  {
-    title: "Pick a time that suits",
-    desc: "See every open slot on a live calendar and choose the one that fits.",
-  },
-  {
-    title: "Pay and you're booked",
-    desc: "Pay securely online and get a confirmation by email. Usually back to you within a few hours.",
-  },
+  { title: "Pick your lesson", desc: "A standard hour, all of EDT, a pre-test lesson, or a car for test day." },
+  { title: "Pick a time", desc: "Every open slot is on the live calendar. Choose the one that suits you." },
+  { title: "Pay and you're booked", desc: "Pay securely online and your confirmation arrives by email." },
 ];
-
-function Stars({ size = 18 }: { size?: number }) {
-  return (
-    <span className="l-rating__stars" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={size} />)}
-    </span>
-  );
-}
 
 export default function Home() {
   const jsonLd = {
@@ -75,153 +51,101 @@ export default function Home() {
   };
 
   return (
-    <div className="l-page">
-      {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      {/* Type-led on white. Once /public/photos/hero.jpg exists the photo joins it:
-          beside the text from 900px, below it on phones. */}
-      <section className={`l-hero${HERO_PHOTO ? " l-hero--photo" : ""}`} aria-labelledby="hero-title">
-        <div className="l-hero__content">
-          <p className="l-eyebrow">RSA-approved driving instructor · Dublin</p>
-          <h1 id="hero-title" className="l-h1">
-            Taught by a former<br className="l-br-d" /> driving tester.
-          </h1>
-          <p className="l-lede l-hero__cred">
-            <strong>Conor worked as an RSA driving tester</strong> at Dún Laoghaire, Tallaght
-            and the old Churchtown centre. Now he&apos;s your instructor.
-          </p>
-          <p className="l-hero__rotate">
-            <span className="sr-only">Pass your test confidently, calmly, stress-free.</span>
-            <span aria-hidden="true">
-              Pass your test{" "}
-              <RotatingWord words={["confidently.", "calmly.", "stress-free."]} className="l-rotator" intervalMs={2600} />
-            </span>
-          </p>
-
-          <div className="l-hero__ctas">
-            <Link href="/book" className="l-btn l-btn--red l-btn--lg">
-              Book a lesson <ArrowRight />
-            </Link>
-            <Link href="/prices" className="l-btn l-btn--line l-btn--lg">
-              View prices
-            </Link>
-          </div>
-
-          <a className="l-rating-line" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
-            <span className="l-rating-line__score l-num">5.0</span>
-            <Stars size={16} />
-            <span>54 Google reviews</span>
-          </a>
-        </div>
-
-        {HERO_PHOTO && (
-          <HeroPhoto
-            src={HERO_PHOTO}
-            tallSrc={HERO_PHOTO_TALL}
-            alt="Conor's dual-control car on a Dublin road"
-          />
-        )}
-      </section>
-
-      {/* ── AT A GLANCE ───────────────────────────────────────────────────── */}
-      <ul className="l-trust" aria-label="At a glance">
-        {TRUST.map((t) => (
-          <li key={t.title}>
-            <strong>{t.title}</strong>
-            <span>{t.text}</span>
-          </li>
-        ))}
-      </ul>
-
-      {/* ── LESSONS AND PRICES ────────────────────────────────────────────── */}
-      <section id="pricing" className="l-section" aria-labelledby="pricing-title">
-        <div className="l-section__head l-section__head--split">
-          <div style={{ display: "grid", gap: 14 }}>
-            <p className="l-eyebrow">Lessons and prices</p>
-            <h2 id="pricing-title" className="l-h2">Choose your lesson.</h2>
-          </div>
-          <p className="l-body">
-            Every price up front. Pick a lesson, choose a time on the live calendar and pay
-            online. No hidden fees.
-          </p>
-        </div>
-
-        <PriceTiles />
-
-        <p className="l-offers__more">
-          Also: refresher lesson {formatPrice(SERVICES.refresher.pricePence)}, 6 reduced EDT
-          lessons {formatPrice(SERVICES["edt-6"].pricePence)}.{" "}
-          <Link href="/prices" className="l-link">All prices</Link>
-        </p>
-      </section>
-
-      {/* ── CREDENTIAL ────────────────────────────────────────────────────── */}
-      <section className="l-section l-section--cred" aria-labelledby="cred-title">
-        <div className={`l-ledger${CONOR_PHOTO ? " l-ledger--photo" : ""}`}>
-          {CONOR_PHOTO && (
-            <PhotoSlot
-              className="l-ledger__media l-reveal"
-              src={CONOR_PHOTO}
-              alt="Conor, former RSA driving tester"
-              wants="Portrait of Conor beside the car, /public/photos/conor.jpg"
-            />
-          )}
-          <div className="l-ledger__head">
-            <h2 id="cred-title" className="l-h2">He used to conduct the test.</h2>
-            <p className="l-lede">Now he prepares you for it.</p>
-            <p className="l-body">
-              Now an RSA-approved driving instructor. Manual lessons in his dual-control car,
-              or automatic in yours.
+    <div className="r-page">
+      {/* ── The road: who he is on the left, what you can book in the red lane ── */}
+      <section className="r-hero" aria-labelledby="hero-title">
+        <div className="r-hero__lane">
+          <Painted as="h1" id="hero-title" lines={["Taught by", "a former", "tester"]} />
+          <div className="r-hero__say">
+            <p>
+              <strong>Conor worked as an RSA driving tester</strong> at Dún Laoghaire, Tallaght
+              and the old Churchtown centre. Now he&apos;s your instructor.
             </p>
-            <p><Link href="/about" className="l-link">More about Conor</Link></p>
+            <p className="r-hero__pass">
+              <span className="sr-only">Pass your test confidently, calmly, stress-free.</span>
+              <span aria-hidden="true">
+                Pass your test <RotatingWord words={["confidently.", "calmly.", "stress-free."]} intervalMs={2600} />
+              </span>
+            </p>
+            <a className="r-rating" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+              5.0
+              <span className="r-stars" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={19} />)}
+              </span>
+              <span className="r-rating__src">64 Google reviews</span>
+            </a>
           </div>
-          <ul className="l-centres l-centres--ledger" aria-label="Test centres where Conor was a tester">
-            {CENTRES.map((c) => (
-              <li key={c}>
-                {c} <span>Former tester</span>
+        </div>
+
+        <div className="r-hero__book">
+          <Painted as="h2" lines={["Book"]} />
+          <ul role="list">
+            {LANE.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href}>
+                  <LaneArrow turn={l.from} />
+                  <span className="r-hero__name">{l.name}<small>{l.detail}</small></span>
+                  <span className="r-hero__price">{l.from && <small>from </small>}{l.price}</span>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* ── PROCESS ───────────────────────────────────────────────────────── */}
-      <section id="process" className="l-section" aria-labelledby="process-title">
-        <div className="l-section__head">
-          <h2 id="process-title" className="l-h2">Booked in three steps.</h2>
+      {/* ── Prices ─────────────────────────────────────────────────────────── */}
+      <section id="pricing" className="r-section" aria-labelledby="pricing-title">
+        <div className="r-section__head">
+          <h2 id="pricing-title" className="r-h2">Every lesson, every price.</h2>
+          <p>Choose one to see open times, Monday to Saturday, 8am to 6pm. No hidden fees.</p>
         </div>
-        {/* One road through three stops; the line draws itself as it scrolls in */}
-        <ol className="l-route">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="l-route__stop">
-              <span className="l-route__dot l-num" aria-hidden="true">{i + 1}</span>
-              <div>
-                <h3>{s.title}</h3>
-                <p className="l-body">{s.desc}</p>
-              </div>
+        <PriceTable />
+      </section>
+
+      {/* ── Test centres ───────────────────────────────────────────────────── */}
+      <section className="r-cred" aria-labelledby="cred-title">
+        <div className="r-cred__say">
+          <h2 id="cred-title" className="r-h2">He used to conduct the test here.</h2>
+          <p>
+            Now he&apos;s an RSA-approved instructor, and he prepares you for it.{" "}
+            <Link href="/about" className="r-link">More about Conor</Link>
+          </p>
+        </div>
+        <Horizon />
+      </section>
+
+      {/* ── Process ────────────────────────────────────────────────────────── */}
+      <section id="process" className="r-steps" aria-labelledby="process-title">
+        <h2 id="process-title" className="r-h2">Booked in three steps.</h2>
+        <ol role="list">
+          {STEPS.map((s) => (
+            <li key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* ── REVIEWS ───────────────────────────────────────────────────────── */}
-      <section id="reviews" className="l-section" aria-labelledby="reviews-title">
-        <div className="l-section__head">
-          <h2 id="reviews-title" className="l-h2">Rated 5.0 from 54 Google reviews.</h2>
+      {/* ── Reviews ────────────────────────────────────────────────────────── */}
+      <section id="reviews" className="r-section r-said" aria-labelledby="reviews-title">
+        <div>
+          <span className="r-stars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={30} />)}
+          </span>
+          <h2 id="reviews-title" className="r-h3">Rated 5.0 from 64 Google reviews</h2>
         </div>
-        <div className="l-quotes">
-          <Stars size={22} />
-          <ReviewCarousel />
-        </div>
+        <ReviewCarousel />
       </section>
 
-      {/* ── CLOSING CTA ───────────────────────────────────────────────────── */}
-      <section className="l-close l-close--plate" aria-labelledby="close-title">
+      {/* ── L to N ─────────────────────────────────────────────────────────── */}
+      <section className="r-close" aria-labelledby="close-title">
         <FlipPlate />
-        <h2 id="close-title" className="l-h2">Next plate: N.</h2>
-        <p className="l-body">Pick a time on the live calendar and pay online.</p>
-        <Link href="/book" className="l-btn l-btn--red l-btn--lg">
-          Book a lesson <ArrowRight />
-        </Link>
+        <div>
+          <Painted as="h2" id="close-title" lines={["Next plate: N"]} />
+          <p>Pick a time on the live calendar and pay online.</p>
+          <Link href="/book" className="r-btn r-btn--lg">Book a lesson</Link>
+        </div>
       </section>
 
       {/* Sticky mobile bottom bar */}

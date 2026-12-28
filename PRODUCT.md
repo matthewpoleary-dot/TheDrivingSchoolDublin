@@ -69,7 +69,7 @@ the premium with that credential, not hide from the comparison.
 
 ## Evidence on Hand
 
-- 5.0 stars from 54 Google reviews, with real review text in `components/ReviewCarousel.tsx`
+- 5.0 stars from 64 Google reviews, with real review text in `components/ReviewCarousel.tsx`
   and `app/reviews/page.tsx`.
 - Former RSA tester at Dún Laoghaire, Tallaght and old Churchtown centres; RSA-approved ADI.
 - No photography of Conor or the car exists yet. Do not fabricate one. Leave a slot.

@@ -2,7 +2,6 @@
 // components/ReviewCarousel.tsx — rotating review quote. Swipe or tap a dot to move; a visible
 // pause button stops it (WCAG 2.2.2), and it also pauses on hover, focus and reduced motion.
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowRight } from "@/components/lton/Icons";
 
 const GOOGLE_REVIEWS_URL = "https://share.google/Gz174ck7VeSpDSx5L";
 
@@ -84,7 +83,7 @@ export default function ReviewCarousel() {
       onBlur={() => setHovered(false)}
     >
       <figure
-        className="l-quote-wrap"
+        className="r-quote__wrap"
         data-fading={fading}
         style={{ margin: 0, touchAction: "pan-y" }}
         onPointerDown={(e) => { if (e.pointerType !== "mouse") swipeX.current = e.clientX; }}
@@ -98,16 +97,16 @@ export default function ReviewCarousel() {
         }}
         onPointerCancel={() => { swipeX.current = null; }}
       >
-        <blockquote className="l-quote">&ldquo;{r.quote}&rdquo;</blockquote>
-        <figcaption className="l-cite">{r.attribution}</figcaption>
+        <blockquote className="r-quote">&ldquo;{r.quote}&rdquo;</blockquote>
+        <figcaption className="r-quote__who">{r.attribution}</figcaption>
       </figure>
 
-      <div className="l-carousel__controls">
+      <div className="r-dots">
         {REVIEWS.map((_, i) => (
           <button
             key={i}
             type="button"
-            className="l-dot"
+            className="r-dot"
             aria-current={i === idx}
             onClick={() => goTo(i)}
             aria-label={`Review ${i + 1}`}
@@ -118,7 +117,7 @@ export default function ReviewCarousel() {
         {canPlay && (
           <button
             type="button"
-            className="l-carousel__pause"
+            className="r-dots__pause"
             onClick={() => setStopped((v) => !v)}
           >
             {stopped ? "Play" : "Pause"}
@@ -126,11 +125,9 @@ export default function ReviewCarousel() {
         )}
       </div>
 
-      <p style={{ marginTop: 20 }}>
-        <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="l-link" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-          Read all 54 reviews on Google <ArrowRight size={16} />
-        </a>
-      </p>
+      <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="r-link">
+        Read all 64 reviews on Google
+      </a>
     </div>
   );
 }

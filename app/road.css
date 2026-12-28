@@ -1,0 +1,335 @@
+/* ─── The Driving School Dublin: the road ──────────────────────────────────
+   Tarmac, road paint and a red booking lane. The page is a road from L to N,
+   and road markings do the structural work: a dashed centre line divides, a
+   solid edge line frames, a stop line ends a section, a lane arrow marks
+   something you can book.
+
+   Everything here is prefixed r-. The admin tool still uses lton.css. */
+
+:root {
+  --tar:   #232323;   /* average of textures/tarmac.webp */
+  --paint: #F4F4F1;
+  --rule:  #0A0A0A;
+  --soft:  #555555;   /* secondary text on white, 7.4:1 */
+  --road:  var(--font-road), "Helvetica Neue", Arial, sans-serif;
+  --edge:  clamp(5px, 0.6vw, 9px);   /* width of a painted line */
+}
+
+.r-page, .r-nav, .r-footer { font-family: var(--road); color: var(--ink); }
+.r-page p { text-wrap: pretty; }
+.r-page :focus-visible, .r-nav :focus-visible, .r-footer :focus-visible, .r-bar :focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 3px;
+}
+.r-hero :focus-visible, .r-close :focus-visible { outline-color: #fff; }
+
+/* ─── Surfaces ──────────────────────────────────────────────────────────── */
+.r-hero, .r-close, .r-horizon__road, .r-steps ol::before { background: var(--tar) url("/textures/tarmac.webp") 0 0 / 380px; }
+
+/* ─── Type ──────────────────────────────────────────────────────────────── */
+.r-h2 { font-size: clamp(36px, 5.6vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.r-h3 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.r-link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--red); }
+@media (hover: hover) { .r-link:hover { color: var(--red); } }
+.r-stars { display: inline-flex; gap: 3px; color: var(--red); }
+
+/* Words painted on the road */
+.r-paint {
+  --stretch: 1.6; --lh: 0.86;
+  font-weight: 900; line-height: var(--lh); letter-spacing: -0.012em; text-transform: uppercase; color: var(--paint);
+  height: calc(var(--lines) * var(--lh) * var(--stretch) * 1em);
+}
+.r-paint__in {
+  display: block; transform: scaleY(var(--stretch)); transform-origin: 0 0;
+  /* round letters rise above the line; the padding keeps their tops inside the mask */
+  padding-top: 0.1em; margin-top: calc(-0.1em * var(--stretch));
+  -webkit-mask: url("/textures/wear.webp") 0 0 / 340px; mask: url("/textures/wear.webp") 0 0 / 340px;
+}
+.r-paint__line { display: block; white-space: nowrap; }
+
+/* ─── Buttons ───────────────────────────────────────────────────────────── */
+.r-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 2px 20px 0; border-radius: 4px; border: 0; cursor: pointer;
+  background: var(--red); color: #fff; font: 800 17px/1 var(--road); letter-spacing: -0.005em;
+  text-decoration: none; white-space: nowrap; transition: background-color 160ms, color 160ms;
+}
+@media (hover: hover) { .r-btn:hover { background: var(--red-press); } }
+.r-btn:active { transform: translateY(1px); }
+.r-btn--lg { min-height: 60px; padding: 3px 30px 0; font-size: 20px; }
+
+/* ─── Navigation: a flat bar that becomes a floating sign plate ──────────── */
+.r-nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); pointer-events: none; }
+.r-nav__shell {
+  position: relative; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 12px;
+  height: var(--nav-h); max-width: 100%; margin: 0 auto; padding: 0 var(--gutter);
+  background: #fff; border-radius: 0;
+  transition: max-width 480ms var(--ease-out), height 480ms var(--ease-out), top 480ms var(--ease-out),
+              padding 480ms var(--ease-out), border-radius 480ms var(--ease-out), background-color 200ms, color 200ms, box-shadow 300ms;
+}
+.r-nav[data-scrolled="true"] .r-nav__shell {
+  max-width: min(1160px, calc(100% - 16px)); height: 60px; top: 8px; padding: 0 8px 0 18px;
+  border-radius: 6px; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08), 0 14px 30px -16px rgba(10, 10, 10, 0.5);
+}
+.r-nav__home { margin-right: auto; color: inherit; text-decoration: none; padding: 6px 0; }
+.r-mark { display: block; font-weight: 800; font-size: 18px; line-height: 1.12; letter-spacing: -0.02em; }
+.r-mark b {
+  display: inline-block; min-width: 0.95em; margin: 0 0.05em 0 0.09em; padding-top: 0.1em; text-align: center; line-height: 1;
+  font-weight: 900; color: var(--red); background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.22);
+  rotate: -7deg;
+}
+.r-mark b:last-child { rotate: 6deg; }
+.r-nav__link { padding: 14px 13px 11px; color: inherit; font-weight: 700; font-size: 16px; line-height: 1; text-decoration: none; }
+@media (hover: hover) { .r-nav__link:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
+.r-nav .r-btn { min-height: 44px; }
+.r-nav__toggle { display: none; }
+
+/* On the homepage the bar starts on the road itself */
+.r-nav[data-on-road="true"] + main { margin-top: calc(-1 * var(--nav-h)); }
+.r-nav[data-on-road="true"][data-scrolled="false"][data-open="false"] .r-nav__shell { background: transparent; color: var(--paint); }
+.r-nav[data-on-road="true"][data-scrolled="false"][data-open="false"] :focus-visible { outline-color: #fff; }
+@media (min-width: 1024px) {
+  .r-nav[data-on-road="true"][data-scrolled="false"] .r-btn { background: #fff; color: var(--ink); }
+  /* leaves the links in the tarmac lane and the button in the red one */
+  .r-nav[data-on-road="true"][data-scrolled="false"] .r-nav__links { margin-right: calc(var(--lane-w) - var(--gutter) - 134px); }
+}
+
+@media (max-width: 1023px) {
+  .r-nav__toggle {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 62px; height: 44px; padding: 2px 6px 0;
+    background: none; border: 0; color: inherit; font: 700 17px/1 var(--road); cursor: pointer;
+  }
+  .r-nav__links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 4px var(--gutter) 14px; background: #fff; color: var(--ink);
+    border-top: 5px solid var(--ink); box-shadow: 0 24px 30px -18px rgba(10, 10, 10, 0.45);
+  }
+  .r-nav[data-scrolled="true"] .r-nav__links { border-radius: 0 0 6px 6px; }
+  .r-nav[data-open="true"] .r-nav__links { display: grid; }
+  .r-nav__link { padding: 18px 0 13px; font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
+  .r-nav__link + .r-nav__link { border-top: 1px solid var(--grey-200); }
+}
+/* The homepage has the booking lane and then the bottom bar, so no third button on phones */
+@media (max-width: 767px) { .r-nav[data-on-road="true"] .r-btn { display: none; } }
+@media (max-width: 479px) {
+  .r-nav__shell { gap: 4px; }
+  .r-nav .r-btn { padding: 2px 13px 0; font-size: 15px; }
+  .r-mark { font-size: 16px; }
+}
+
+/* ─── Home: the road and the booking lane ───────────────────────────────── */
+:root { --lane-w: clamp(420px, 35vw, 600px); }
+.r-hero { position: relative; color: var(--paint); overflow: hidden; }
+.r-hero__lane { padding: calc(var(--nav-h) + 8px) var(--gutter) 22px; }
+.r-hero h1 { --stretch: 1.5; font-size: min(16.2vw, 128px); }
+.r-hero__say { display: grid; gap: 10px; margin-top: 12px; justify-items: start; }
+.r-hero__say > p:first-child { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.42; font-weight: 500; max-width: 36em; }
+.r-hero__say strong { font-weight: 800; }
+.r-hero__pass { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.3; font-weight: 800; }
+.r-rating { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: -6px 0; color: inherit; font-weight: 800; font-size: 17px; text-decoration: none; }
+.r-rating .r-stars { color: inherit; translate: 0 -2px; }
+.r-rating__src { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; font-weight: 600; }
+@media (hover: hover) { .r-rating:hover .r-rating__src { text-decoration-thickness: 3px; } }
+
+.r-hero__book {
+  color: #fff; background: var(--red) url("/textures/lane.webp") 0 0 / 380px;
+  border-top: var(--edge) solid var(--paint); padding: 2px var(--gutter) 8px;
+}
+.r-hero__book h2 { display: none; }
+.r-hero__book li + li { border-top: 4px solid var(--paint); }
+.r-hero__book a {
+  position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 14px; align-items: center;
+  height: 100%; min-height: 72px; padding: 9px 0 7px; color: inherit; text-decoration: none;
+}
+.r-hero__book .r-arrow { width: 26px; height: 42px; transition: translate 320ms var(--ease-out); }
+.r-hero__name { font-weight: 800; font-size: 20px; line-height: 1.12; letter-spacing: -0.01em; }
+.r-hero__name small { display: block; margin-top: 3px; font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: 0; }
+.r-hero__price { font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: -0.025em; white-space: nowrap; }
+.r-hero__price small { font-weight: 700; font-size: 14px; letter-spacing: 0; }
+@media (hover: hover) {
+  .r-hero__book a:hover .r-arrow { translate: 0 -7px; }
+  .r-hero__book a:hover .r-hero__name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .r-hero__book a:hover small { text-decoration: none; display: block; }
+}
+
+@media (min-width: 1024px) {
+  .r-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--lane-w); min-height: min(100svh, 1100px); }
+  .r-hero__lane { position: relative; display: flex; flex-direction: column; padding: calc(var(--nav-h) + 18px) 48px 40px calc(var(--gutter) + 12px); }
+  /* Edge line on the verge, dashed line between the lanes */
+  .r-hero__lane::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: var(--edge); background: var(--paint); }
+  .r-hero__lane::after {
+    content: ""; position: absolute; z-index: 1; right: calc(var(--edge) / -2); top: 0; bottom: 0; width: var(--edge);
+    background: repeating-linear-gradient(var(--paint) 0 88px, transparent 88px 160px);
+  }
+  .r-hero__lane::before, .r-hero__lane::after { -webkit-mask: url("/textures/wear.webp") 0 0 / 340px; mask: url("/textures/wear.webp") 0 0 / 340px; }
+  .r-hero h1 { --stretch: 1.72; font-size: min(9.3vw, 14.4svh, 170px); }
+  .r-hero__say { margin-top: auto; padding-top: 26px; gap: 12px; }
+  .r-hero__book { display: flex; flex-direction: column; border-top: 0; padding: calc(var(--nav-h) + 18px) var(--gutter) 30px 44px; }
+  .r-hero__book h2 { display: block; font-size: 62px; margin-bottom: 24px; }
+  .r-hero__book ul { flex: 1; display: grid; grid-auto-rows: 1fr; border-top: 5px solid var(--paint); }
+  .r-hero__book li + li { border-top-width: 5px; }
+  .r-hero__book a { grid-template-columns: 40px 1fr auto; gap: 18px; }
+  .r-hero__book .r-arrow { width: 40px; height: 64px; }
+  .r-hero__name { font-size: clamp(20px, 1.65vw, 27px); }
+  .r-hero__name small { font-size: 16px; margin-top: 5px; }
+  .r-hero__price { font-size: clamp(32px, 2.7vw, 44px); }
+  .r-hero__price small { font-size: 16px; }
+}
+
+/* ─── Sections on white ─────────────────────────────────────────────────── */
+.r-section { max-width: 1344px; margin: 0 auto; padding: 72px var(--gutter); }
+.r-section__head { display: grid; gap: 14px; margin-bottom: 36px; }
+.r-section__head p, .r-cred__say p { font-size: 18px; line-height: 1.5; max-width: 34em; }
+@media (min-width: 1024px) {
+  .r-section { padding: 128px var(--gutter) 112px; }
+  .r-section__head { grid-template-columns: 1fr 22em; align-items: end; gap: 48px; margin-bottom: 64px; }
+}
+
+/* Price table */
+.r-table__group { border-top: 6px solid var(--ink); padding: 18px 0 40px; }
+.r-table__group:last-child { padding-bottom: 0; }
+.r-table__head h3 { font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+.r-table__head p { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--soft); max-width: 24em; }
+.r-table ul { margin-top: 10px; }
+.r-table li + li { border-top: 1px solid var(--grey-300); }
+.r-table__row {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 76px; padding: 12px 0 9px; color: inherit; text-decoration: none; transition: color 120ms;
+}
+.r-table__name { font-weight: 700; font-size: 20px; line-height: 1.15; letter-spacing: -0.012em; }
+.r-table__name small { display: block; margin-top: 4px; font-weight: 500; font-size: 15px; line-height: 1.3; letter-spacing: 0; color: var(--soft); transition: color 120ms; }
+.r-table__price { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+@media (min-width: 900px) {
+  .r-table__group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; padding: 26px 0 60px; }
+  .r-table__head h3 { font-size: 34px; }
+  .r-table ul { margin-top: -12px; }
+  .r-table__row { min-height: 88px; }
+  .r-table__name { font-size: 25px; }
+  .r-table__name small { font-size: 16px; }
+  .r-table__price { font-size: 46px; }
+}
+/* The row under your finger turns into the red lane */
+.r-table__row::before { content: ""; position: absolute; z-index: -1; inset: -1px calc(-1 * min(18px, var(--gutter))); background: var(--red); clip-path: inset(0 100% 0 0); transition: clip-path 340ms var(--ease-out); }
+@media (hover: hover) {
+  .r-table__row:hover { color: #fff; }
+  .r-table__row:hover small { color: #fff; }
+  .r-table__row:hover::before { clip-path: inset(0); }
+}
+@media (hover: none) { .r-table__row:active { color: var(--red); } }
+
+/* ─── The road from the driver's seat ───────────────────────────────────── */
+.r-cred__say { max-width: 1344px; margin: 0 auto; padding: 24px var(--gutter) 0; display: grid; gap: 14px; }
+@media (min-width: 1024px) { .r-cred__say { grid-template-columns: 1fr 22em; gap: 48px; align-items: end; } }
+.r-horizon { position: relative; height: clamp(440px, 58vw, 800px); margin-top: 8px; overflow: hidden; perspective: clamp(300px, 40vw, 560px); perspective-origin: 50% 0; }
+.r-horizon__road {
+  position: absolute; left: 50%; bottom: 0; width: min(122vw, 1900px); height: 330%; margin-left: calc(min(122vw, 1900px) / -2);
+  transform: rotateX(62deg); transform-origin: 50% 100%;
+  border: solid var(--paint); border-width: 0 calc(var(--edge) * 2); outline: 40px solid var(--tar); outline-offset: -1px;
+}
+.r-horizon__names {
+  position: absolute; inset: auto 0 1.5%; display: grid; justify-items: center;
+  font-size: min(12.4vw, 194px); font-weight: 900; line-height: 1; letter-spacing: -0.01em; text-transform: uppercase; color: var(--paint);
+}
+/* The top padding keeps the fada on Dún inside the paint mask */
+.r-horizon__names li { padding: 0.16em 0.05em 0; margin: 0.3em 0; transform: scaleY(1.75); white-space: nowrap; -webkit-mask: url("/textures/wear.webp") 0 0 / 340px; mask: url("/textures/wear.webp") 0 0 / 340px; }
+.r-horizon__names li:first-child { font-size: 0.84em; margin-bottom: 0.45em; }
+.r-horizon__names small { font-size: 0.5em; }
+
+/* ─── Three stops along a road ──────────────────────────────────────────── */
+.r-steps { padding: 80px 0; }
+.r-steps h2, .r-steps ol { max-width: 1344px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.r-steps ol { position: relative; margin-top: 32px; display: grid; gap: 40px; padding-left: calc(var(--gutter) + 74px); }
+.r-steps ol::before { content: ""; position: absolute; left: var(--gutter); top: 0; bottom: 0; width: 48px; }
+.r-steps ol::after {
+  content: ""; position: absolute; left: calc(var(--gutter) + 21px); top: 0; bottom: 0; width: 6px;
+  background: repeating-linear-gradient(var(--paint) 0 26px, transparent 26px 46px);
+}
+.r-steps li { padding: 14px 0; }
+.r-steps li h3 { font-weight: 800; font-size: 25px; line-height: 1.12; letter-spacing: -0.02em; }
+.r-steps li p { margin-top: 6px; font-size: 17px; line-height: 1.5; max-width: 26em; color: var(--soft); }
+@media (min-width: 900px) {
+  .r-steps { padding: 128px 0 56px; }
+  .r-steps ol { grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 56px; padding: 136px var(--gutter) 0; }
+  .r-steps ol::before { left: 50%; width: 100vw; margin-left: -50vw; top: 0; bottom: auto; height: 96px; }
+  .r-steps ol::after { left: 50%; width: 100vw; margin-left: -50vw; top: 45px; bottom: auto; height: 7px; background: repeating-linear-gradient(90deg, var(--paint) 0 72px, transparent 72px 132px); }
+  .r-steps li { position: relative; padding: 0; }
+  /* a stop line for each step */
+  .r-steps li::before { content: ""; position: absolute; left: 0; top: -136px; width: 42px; height: 96px; background: linear-gradient(90deg, var(--paint) 14px, var(--tar) 14px); }
+  .r-steps li h3 { font-size: 31px; }
+  .r-steps li p { font-size: 18px; }
+}
+
+/* ─── Reviews ───────────────────────────────────────────────────────────── */
+.r-said { display: grid; gap: 28px; }
+.r-said .r-h3 { margin-top: 12px; max-width: 11em; }
+@media (min-width: 1024px) { .r-said { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; } }
+/* holds the longest quote, so the page never jumps when it changes */
+.r-quote__wrap { min-height: 10.2em; font-size: clamp(25px, 3.5vw, 46px); transition: opacity 300ms; }
+@media (max-width: 359px) { .r-quote__wrap { min-height: 12.5em; } }
+@media (min-width: 700px) { .r-quote__wrap { min-height: 8.4em; } }
+.r-quote__wrap[data-fading="true"] { opacity: 0; }
+.r-quote { margin: 0; font-weight: 700; line-height: 1.18; letter-spacing: -0.022em; text-wrap: pretty; hanging-punctuation: first; }
+.r-quote mark { background: none; color: inherit; }
+.r-quote__who { margin-top: 20px; font-size: 16px; font-weight: 600; color: var(--soft); font-kerning: none; }
+.r-dots { display: flex; align-items: center; margin: 14px 0 18px -10px; }
+.r-dot { width: 52px; height: 44px; padding: 0 6px; display: grid; align-items: center; background: none; border: 0; cursor: pointer; }
+.r-dot span { height: 7px; background: var(--grey-300); transition: background-color 200ms; }
+.r-dot[aria-current="true"] span { background: var(--ink); }
+.r-dots__pause { min-height: 44px; margin-left: 10px; padding: 2px 10px 0; background: none; border: 0; font: 700 16px/1 var(--road); cursor: pointer; text-decoration: underline; text-underline-offset: 5px; }
+
+/* a link that stands alone needs a full-size tap target */
+.r-dots + .r-link { display: inline-block; padding: 12px 0; }
+
+/* ─── Close: L turns to N ───────────────────────────────────────────────── */
+.r-close { color: var(--paint); border-top: calc(var(--edge) * 2) solid var(--paint); outline: 0; padding: 72px var(--gutter); display: grid; gap: 34px; justify-content: start; }
+.r-close .r-paint { font-size: min(11.6vw, 104px); }
+@media (min-width: 900px) { .r-close .r-paint { font-size: min(8vw, 124px); } }
+.r-close p { margin: 18px 0 24px; font-size: 19px; line-height: 1.45; font-weight: 500; }
+.r-close .l-flip { width: 132px; height: 132px; margin: 0; }
+.r-close .l-plate { width: 100%; height: 100%; border-radius: 6px; box-shadow: none; }
+.r-close .l-plate span { font: 900 104px/1 var(--road); translate: 0 6%; }
+@media (min-width: 900px) {
+  .r-close { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(40px, 6vw, 96px); padding: 128px var(--gutter); }
+  .r-close .l-flip { width: clamp(220px, 22vw, 320px); height: auto; aspect-ratio: 1; }
+  .r-close .l-plate { border-radius: 12px; }
+  .r-close .l-plate span { font-size: clamp(170px, 17vw, 250px); }
+}
+
+/* ─── Footer ────────────────────────────────────────────────────────────── */
+.r-footer { background: #fff; }
+.r-footer__inner { max-width: 1344px; margin: 0 auto; padding: 48px var(--gutter) 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px 24px; }
+.r-footer__brand { grid-column: 1 / -1; display: flex; gap: 20px; align-items: center; }
+.r-footer__brand img { width: 104px; height: auto; }
+.r-footer__brand p { font-size: 16px; line-height: 1.45; max-width: 24em; }
+.r-footer h2 { font-weight: 800; font-size: 17px; line-height: 1.2; margin-bottom: 4px; }
+.r-footer li a { display: inline-block; padding: 14px 0 10px; font-size: 16px; line-height: 1.25; color: inherit; text-decoration: none; }
+@media (hover: hover) { .r-footer li a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+.r-footer__base { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--grey-300); font-size: 14px; line-height: 1.5; color: var(--soft); }
+@media (min-width: 1024px) {
+  .r-footer__inner { grid-template-columns: 2.4fr 1fr 1fr 1.3fr 1.5fr; padding-top: 72px; }
+  .r-footer__brand { grid-column: auto; align-items: flex-start; padding-right: 32px; }
+  .r-footer__brand img { width: 128px; }
+}
+
+/* ─── Phone action bar ──────────────────────────────────────────────────── */
+.r-bar {
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 76px 1fr 76px; gap: 4px; align-items: center;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 5px solid var(--ink); font-family: var(--road);
+}
+.r-bar .r-btn { min-height: 52px; font-size: 18px; }
+.r-bar__side { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 52px; color: var(--ink); font-weight: 700; font-size: 13px; line-height: 1; text-decoration: none; }
+@media (min-width: 768px) { .r-bar { display: none; } }
+
+/* ─── Motion: the paint goes down as you travel ─────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .r-steps ol { view-timeline: --road; }
+    .r-steps ol::after { animation: paint-down linear both; animation-timeline: --road; animation-range: entry 40% cover 58%; }
+    .r-horizon { view-timeline: --drive; }
+    .r-horizon__names { animation: drive linear both; animation-timeline: --drive; animation-range: entry 0% contain 60%; }
+  }
+}
+@keyframes paint-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (min-width: 900px) { @keyframes paint-down { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } }
+@keyframes drive { from { transform: translateY(-46%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .r-nav__shell, .r-table__row::before, .r-arrow, .r-quote__wrap, .l-flip .l-flip__card { transition: none; }
+}

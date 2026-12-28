@@ -1,13 +1,27 @@
 "use client";
-// components/MorphingNav.tsx — flat full-width bar at top, morphs into a floating plate on scroll
-import { useEffect, useState } from "react";
+// components/MorphingNav.tsx: a flat full-width bar that becomes a floating sign plate on scroll.
+// On the homepage it starts transparent, sitting on the road. Phones get a menu button.
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "@/components/lton/Icons";
+import { usePathname } from "next/navigation";
+import Wordmark from "@/components/road/Wordmark";
 
 const SCROLL_THRESHOLD = 8;
 
+const LINKS = [
+  { href: "/prices", label: "Prices" },
+  { href: "/#process", label: "How it works" },
+  { href: "/#reviews", label: "Reviews" },
+  { href: "/about", label: "About Conor" },
+  { href: "/contact", label: "Contact" },
+];
+
 export default function MorphingNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -27,25 +41,53 @@ export default function MorphingNav() {
     };
   }, []);
 
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Escape or a tap outside closes the menu
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
   return (
-    <header className="l-nav" data-scrolled={scrolled}>
-      <nav className="l-nav__shell" aria-label="Main">
-        <Link href="/" className="l-wordmark" aria-label="The Driving School Dublin, Home">
-          The Driving Schoo<b>L</b>
-          <br />
-          Dubli<b>N</b>
+    <header ref={header} className="r-nav" data-scrolled={scrolled} data-open={open} data-on-road={pathname === "/"}>
+      <nav className="r-nav__shell" aria-label="Main">
+        <Link href="/" className="r-nav__home" aria-label="The Driving School Dublin, Home">
+          <Wordmark />
         </Link>
 
-        <div className="l-nav__links">
-          <Link href="/prices" className="l-nav__link">Prices</Link>
-          <Link href="/#process" className="l-nav__link">Process</Link>
-          <Link href="/#reviews" className="l-nav__link">Reviews</Link>
-          <Link href="/about" className="l-nav__link">About</Link>
+        <div className="r-nav__links" id="site-menu">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="r-nav__link" onClick={() => setOpen(false)}>
+              {l.label}
+            </Link>
+          ))}
         </div>
 
-        <Link href="/book" className="l-btn l-btn--red">
-          Book a lesson <ArrowRight size={16} />
-        </Link>
+        <Link href="/book" className="r-btn r-nav__book">Book a lesson</Link>
+        <button
+          ref={toggle}
+          type="button"
+          className="r-nav__toggle"
+          aria-expanded={open}
+          aria-controls="site-menu"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "Close" : "Menu"}
+        </button>
       </nav>
     </header>
   );

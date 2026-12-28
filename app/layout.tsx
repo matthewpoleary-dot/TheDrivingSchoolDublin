@@ -1,9 +1,17 @@
 // app/layout.tsx
 import "./globals.css";
 import "./lton.css";
+import "./road.css";
 import Link from "next/link";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Overpass } from "next/font/google";
 import MorphingNav from "@/components/MorphingNav";
+
+// The site: drawn from the lettering on road signs.
+const road = Overpass({
+  subsets: ["latin"],
+  variable: "--font-road",
+  display: "swap",
+});
 
 // Display: a confident grotesque with optical sizes, close in spirit to the heavy logo.
 const display = Bricolage_Grotesque({
@@ -67,7 +75,7 @@ const FOOTER_COLUMNS = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" className={`${road.variable} ${display.variable} ${text.variable}`}>
       <body className="min-h-screen antialiased">
 
         {/* ── Morphing nav ─────────────────────────────────────────────────── */}
@@ -79,45 +87,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
 
         {/* ── Footer ───────────────────────────────────────────────────────── */}
-        <footer className="l-footer">
-          <div className="l-footer__inner">
-            <div className="l-footer__brand">
+        <footer className="r-footer">
+          <div className="r-footer__inner">
+            <div className="r-footer__brand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/Logo.jpg"
-                alt="The Driving School Dublin"
-                className="l-footer__logo"
-                width={132}
-                height={132}
-              />
-              <p className="l-footer__tag">
+              <img src="/Logo.jpg" alt="The Driving School Dublin" width={148} height={148} />
+              <p>
                 RSA-approved ADI. Manual and automatic lessons across Dublin.
                 EDT programmes, pre-test sessions and car hire.
               </p>
-              <Link href="/book" className="l-btn l-btn--red">
-                Book a lesson
-              </Link>
             </div>
 
-            <div className="l-footer__cols">
-              {FOOTER_COLUMNS.map((col) => (
-                <div key={col.label}>
-                  <p className="l-footer__label">{col.label}</p>
-                  <ul>
-                    {col.links.map((l) => (
-                      <li key={l.href + l.label}>
-                        <Link href={l.href}>{l.label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            {FOOTER_COLUMNS.map((col) => (
+              <div key={col.label} className="r-footer__col">
+                <h2>{col.label}</h2>
+                <ul role="list">
+                  {col.links.map((l) => (
+                    <li key={l.href + l.label}>
+                      <Link href={l.href}>{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
 
-            <div className="l-footer__base">
-              <p>© {new Date().getFullYear()} The Driving School Dublin. All rights reserved.</p>
-              <p>RSA-approved Approved Driving Instructor · Dublin, Ireland</p>
-            </div>
+            <p className="r-footer__base">
+              © {new Date().getFullYear()} The Driving School Dublin. RSA-approved Approved Driving Instructor, Dublin, Ireland.
+            </p>
           </div>
         </footer>
 

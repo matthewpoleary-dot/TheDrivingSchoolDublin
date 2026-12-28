@@ -1,6 +1,6 @@
 // redesign/sweep.mjs — full-page screenshots of every state at 390 / 768 / 1440.
 //
-//   node redesign/sweep.mjs <label> [--base http://localhost:3100] [--only <substring>]
+//   node redesign/sweep.mjs <label> [--base http://localhost:3100] [--only <substring>] [--width 390]
 //
 // Writes redesign/shots/<label>/<width>/<state>.png. Run against a production build
 // (`npm run build && npx next start -p 3100`) so the dev overlay never appears.
@@ -25,7 +25,8 @@ const opt = (name, fallback) => {
 const BASE = opt("base", "http://localhost:3100");
 const ONLY = opt("only", "");
 
-export const WIDTHS = [390, 768, 1440];
+const ONE_WIDTH = Number(opt("width", 0)); // run the three widths side by side to save time
+export const WIDTHS = ONE_WIDTH ? [ONE_WIDTH] : [390, 768, 1440];
 const HEIGHT = { 390: 844, 768: 1024, 1440: 900 };
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
