@@ -25,12 +25,12 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "When are you available?",
     answer:
-      "We offer flexible scheduling including weekday and evening slots. Contact us with your preferred times and we'll work to find a slot that suits you.",
+      "We offer flexible scheduling including weekday and evening lessons. Contact us with your preferred times and we'll work to find a time that suits you.",
   },
   {
     question: "Do you offer weekend lessons?",
     answer:
-      "Yes. We run weekend and evening lessons subject to availability. Weekend slots are in high demand and priced at a premium rate reflecting limited instructor availability. Contact us for current rates and availability.",
+      "Yes. We run weekend and evening lessons subject to availability. Weekend times are in high demand and priced at a premium rate reflecting limited instructor availability. Contact us for current rates and availability.",
   },
   {
     question: "Do you provide a car for the test?",
@@ -44,7 +44,7 @@ export default function FAQ() {
     <section className="r-section r-side" aria-labelledby="faq-title">
       <div className="r-side__head">
         <h2 id="faq-title" className="r-h2">Asked, answered.</h2>
-        <p>The questions learners ask most before booking.</p>
+        <p>The questions learners ask most before they start.</p>
       </div>
 
       <div className="r-faq">

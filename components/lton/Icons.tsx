@@ -52,3 +52,10 @@ export function Mail({ size = 18, className }: P) {
     </svg>
   );
 }
+export function Phone({ size = 18, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" aria-hidden="true" className={className}>
+      <path d="M3 2.5h3L7.4 6 5.6 7.4a9 9 0 0 0 5 5L12 10.6l3.5 1.4v3a1 1 0 0 1-1 1C7.6 16 2 10.4 2 3.5a1 1 0 0 1 1-1z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}

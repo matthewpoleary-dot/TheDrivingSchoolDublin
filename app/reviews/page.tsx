@@ -1,6 +1,7 @@
 // app/reviews/page.tsx
 import Link from "next/link";
 import { Star } from "@/components/lton/Icons";
+import { BOOKING_ON } from "@/components/road/booking";
 import Band from "@/components/road/Band";
 import RedClose from "@/components/road/RedClose";
 
@@ -105,7 +106,7 @@ export default function ReviewsPage() {
       </section>
 
       <RedClose id="close-title" lines={["Ready to", "join them?"]}>
-        <p><Link href="/prices">See every price</Link>, or go straight to the calendar.</p>
+        <p><Link href="/prices">See every price</Link>, or {BOOKING_ON ? "go straight to the calendar" : "talk to Conor"}.</p>
       </RedClose>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

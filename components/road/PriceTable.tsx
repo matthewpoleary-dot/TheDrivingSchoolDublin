@@ -1,9 +1,12 @@
 // components/road/PriceTable.tsx: every bookable service with its price, grouped the way
 // learners ask for them. Prices and lesson lengths come from lib/pricing.
-import Link from "next/link";
+import { BOOKING_ON, EDT_PAYMENTS } from "./booking";
+import ServiceLink from "./ServiceLink";
 import { SERVICES, formatPrice, type ServiceSlug } from "@/lib/pricing";
 
 const price = (slug: ServiceSlug) => formatPrice(SERVICES[slug].pricePence);
+
+const twoPayments = BOOKING_ON ? `${price("edt-split")} × 2` : EDT_PAYMENTS.map(formatPrice).join(" + ");
 
 const GROUPS: { name: string; note: string; rows: { slug: ServiceSlug; name: string; detail: string; price?: string }[] }[] = [
   {
@@ -19,8 +22,8 @@ const GROUPS: { name: string; note: string; rows: { slug: ServiceSlug; name: str
     name: "EDT",
     note: "The 12-lesson programme new learners in Ireland have to complete.",
     rows: [
-      { slug: "edt-bundle", name: "All 12 lessons", detail: "Paid once, booked one at a time" },
-      { slug: "edt-split", name: "All 12, in two payments", detail: `${formatPrice(SERVICES["edt-split"].pricePence * 2)} in total`, price: `${price("edt-split")} × 2` },
+      { slug: "edt-bundle", name: "All 12 lessons", detail: BOOKING_ON ? "Paid once, booked one at a time" : "One payment for the full programme" },
+      { slug: "edt-split", name: "All 12, in two payments", detail: `${formatPrice(EDT_PAYMENTS[0] + EDT_PAYMENTS[1])} in total`, price: twoPayments },
       { slug: "edt-6", name: "6 reduced lessons", detail: "For eligible drivers" },
     ],
   },
@@ -47,10 +50,10 @@ export default function PriceTable() {
           <ul role="list">
             {g.rows.map((r) => (
               <li key={r.slug}>
-                <Link href={`/book?service=${r.slug}`} className="r-table__row">
+                <ServiceLink slug={r.slug} className="r-table__row">
                   <span className="r-table__name">{r.name}<small>{r.detail}</small></span>
                   <span className="r-table__price">{r.price ?? price(r.slug)}</span>
-                </Link>
+                </ServiceLink>
               </li>
             ))}
           </ul>

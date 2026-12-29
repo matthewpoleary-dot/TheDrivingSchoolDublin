@@ -5,6 +5,7 @@ import "./road.css";
 import Link from "next/link";
 import { Bricolage_Grotesque, Geist, Overpass } from "next/font/google";
 import MorphingNav from "@/components/MorphingNav";
+import { BOOKING_ON } from "@/components/road/booking";
 
 // The site: drawn from the lettering on road signs.
 const road = Overpass({
@@ -31,7 +32,7 @@ const text = Geist({
 export const metadata = {
   title: "The Driving School Dublin",
   description:
-    "Professional driving lessons in Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Book your lesson today.",
+    "Professional driving lessons in Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Get in touch today.",
   openGraph: {
     title: "The Driving School Dublin | Professional Driving Lessons",
     description:
@@ -48,7 +49,7 @@ const FOOTER_COLUMNS = [
     label: "Lessons",
     links: [
       { label: "Prices", href: "/prices" },
-      { label: "Book a lesson", href: "/book" },
+      ...(BOOKING_ON ? [{ label: "Book a lesson", href: "/book" }] : []),
       { label: "Reviews", href: "/#reviews" },
     ],
   },

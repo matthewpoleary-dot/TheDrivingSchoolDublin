@@ -1,6 +1,7 @@
 // app/about/page.tsx
 import Link from "next/link";
 import PhotoSlot from "@/components/lton/PhotoSlot";
+import { MAIN_CTA } from "@/components/road/booking";
 import Band from "@/components/road/Band";
 import Horizon from "@/components/road/Horizon";
 import { photo } from "@/components/lton/photos";
@@ -81,7 +82,7 @@ export default function About() {
             lesson builds safe driving and gets you ready to perform under test conditions.
           </p>
           <p>
-            Whether you&apos;re completing your EDT programme, booking pre-test lessons or
+            Whether you&apos;re completing your EDT programme, taking pre-test lessons or
             coming back for a refresher, each lesson is shaped around your goals and your
             confidence.
           </p>
@@ -89,7 +90,7 @@ export default function About() {
             {HIGHLIGHTS.map((h) => <li key={h}>{h}</li>)}
           </ul>
           <div className="r-actions">
-            <Link href="/book" className="r-btn r-btn--lg">Book a lesson</Link>
+            <Link href={MAIN_CTA.href} className="r-btn r-btn--lg">{MAIN_CTA.label}</Link>
             <Link href="/prices" className="r-btn r-btn--line r-btn--lg">View prices</Link>
           </div>
         </div>

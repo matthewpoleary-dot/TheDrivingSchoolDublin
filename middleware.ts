@@ -1,11 +1,21 @@
-// middleware.ts — server-side protection for /admin routes
+// middleware.ts: server-side protection for /admin routes, and the closed door on every
+// booking route while online booking is off (components/road/booking.ts)
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "crypto";
+
+import { BOOKING_ON } from "@/components/road/booking";
 
 const COOKIE_NAME = "admin_token";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (!BOOKING_ON) {
+    if (pathname === "/api/contact") return NextResponse.next();
+    if (pathname === "/book") return NextResponse.redirect(new URL("/contact", request.url), 307);
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.rewrite(new URL("/page-not-found", request.url));
+  }
 
   // Only gate /admin UI — API routes check Bearer token themselves
   if (!pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
@@ -35,5 +45,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/book/:path*", "/api/:path*"],
 };

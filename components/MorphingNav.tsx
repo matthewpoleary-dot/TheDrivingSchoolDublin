@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MAIN_CTA } from "@/components/road/booking";
 import Wordmark from "@/components/road/Wordmark";
 
 const SCROLL_THRESHOLD = 8;
@@ -66,7 +67,7 @@ export default function MorphingNav() {
   }, [open]);
 
   return (
-    <header ref={header} className="r-nav" data-scrolled={scrolled} data-open={open} data-no-book={pathname.startsWith("/book")} data-on-road={pathname === "/" ? "home" : BANDED.includes(pathname) ? "band" : undefined}>
+    <header ref={header} className="r-nav" data-scrolled={scrolled} data-open={open} data-on-road={pathname === "/" ? "home" : BANDED.includes(pathname) ? "band" : undefined}>
       <nav className="r-nav__shell" aria-label="Main">
         <Link href="/" className="r-nav__home" aria-label="The Driving School Dublin, Home">
           <Wordmark />
@@ -80,7 +81,7 @@ export default function MorphingNav() {
           ))}
         </div>
 
-        {!pathname.startsWith("/book") && <Link href="/book" className="r-btn r-nav__book">Book a lesson</Link>}
+        {!pathname.startsWith(MAIN_CTA.href) && <Link href={MAIN_CTA.href} className="r-btn r-nav__book">{MAIN_CTA.label}</Link>}
         <button
           ref={toggle}
           type="button"

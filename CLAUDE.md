@@ -13,6 +13,14 @@ npm run lint
 Env lives in `.env.local` (Supabase, Stripe, Google, Resend keys). Never print, copy or
 commit its contents. The keys are live.
 
+## Online booking is switched off
+
+The live site is marketing only. Booking is off unless `NEXT_PUBLIC_ONLINE_BOOKING=on` is set
+when the site is built. The switch is `components/road/booking.ts`. While it is off, no page
+may mention booking, prices open a WhatsApp message, `/book` redirects to `/contact`, and
+`middleware.ts` returns 404 for `/admin`, `/book/*` and every API except `/api/contact`.
+Set it to `on` to work on booking, or to run `redesign/sweep.mjs` over all 53 states.
+
 ## Current work: a visual redesign
 
 A full visual and interaction redesign of a site that already works. **The design

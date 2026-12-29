@@ -9,27 +9,33 @@ import Horizon from "@/components/road/Horizon";
 import LaneArrow from "@/components/road/LaneArrow";
 import Painted from "@/components/road/Painted";
 import PriceTable from "@/components/road/PriceTable";
-import { SERVICES, formatPrice } from "@/lib/pricing";
+import ServiceLink from "@/components/road/ServiceLink";
+import { BOOKING_ON, MAIN_CTA } from "@/components/road/booking";
+import { SERVICES, formatPrice, type ServiceSlug } from "@/lib/pricing";
 
 export const metadata = {
   title: "Driving Lessons Dublin | RSA-Approved ADI | The Driving School Dublin",
   description:
-    "Professional driving lessons across Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Book your lesson today.",
+    "Professional driving lessons across Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Get in touch today.",
 };
 
 const GOOGLE_REVIEWS_URL = "https://share.google/Gz174ck7VeSpDSx5L";
 
-const LANE = [
-  { href: "/book?service=edt-bundle", name: "All 12 EDT lessons", detail: "Paid once, booked as you go", price: formatPrice(SERVICES["edt-bundle"].pricePence) },
-  { href: "/book?service=pre-test", name: "Pre-test lesson", detail: "Mock test route", price: formatPrice(SERVICES["pre-test"].pricePence) },
-  { href: "/book?service=standard", name: "One lesson", detail: "60 minutes", price: formatPrice(SERVICES.standard.pricePence) },
-  { href: "/prices#car-hire", name: "Car for your test", detail: "Three options", price: formatPrice(SERVICES["car-hire-centre"].pricePence), from: true },
+const LANE: { slug?: ServiceSlug; name: string; detail: string; price: string }[] = [
+  { slug: "edt-bundle", name: "All 12 EDT lessons", detail: BOOKING_ON ? "Paid once, booked as you go" : "One payment for all of EDT", price: formatPrice(SERVICES["edt-bundle"].pricePence) },
+  { slug: "pre-test", name: "Pre-test lesson", detail: "Mock test route", price: formatPrice(SERVICES["pre-test"].pricePence) },
+  { slug: "standard", name: "One lesson", detail: "60 minutes", price: formatPrice(SERVICES.standard.pricePence) },
+  { name: "Car for your test", detail: "Three options", price: formatPrice(SERVICES["car-hire-centre"].pricePence) },
 ];
 
-const STEPS = [
+const STEPS = BOOKING_ON ? [
   { title: "Pick your lesson", desc: "A standard hour, all of EDT, a pre-test lesson, or a car for test day." },
   { title: "Pick a time", desc: "Every open slot is on the live calendar. Choose the one that suits you." },
   { title: "Pay and you're booked", desc: "Pay securely online and your confirmation arrives by email." },
+] : [
+  { title: "Pick your lesson", desc: "A standard hour, all of EDT, a pre-test lesson, or a car for test day." },
+  { title: "Message Conor", desc: "WhatsApp is quickest. You can also call, email or use the contact form." },
+  { title: "Agree a time", desc: "Tell Conor when suits you and settle on a day and time together." },
 ];
 
 export default function Home() {
@@ -52,7 +58,7 @@ export default function Home() {
 
   return (
     <div className="r-page">
-      {/* ── The road: who he is on the left, what you can book in the red lane ── */}
+      {/* ── The road: who he is on the left, the lessons in the red lane ── */}
       <section className="r-hero" aria-labelledby="hero-title">
         <div className="r-hero__lane">
           <Painted as="h1" id="hero-title" lines={["Taught by", "a former", "tester"]} />
@@ -78,17 +84,22 @@ export default function Home() {
         </div>
 
         <div className="r-hero__book">
-          <Painted as="h2" lines={["Book"]} />
+          <Painted as="h2" lines={[BOOKING_ON ? "Book" : "Lessons"]} />
           <ul role="list">
-            {LANE.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href}>
-                  <LaneArrow turn={l.from} />
+            {LANE.map((l) => {
+              const inside = (
+                <>
+                  <LaneArrow turn={!l.slug} />
                   <span className="r-hero__name">{l.name}<small>{l.detail}</small></span>
-                  <span className="r-hero__price">{l.from && <small>from </small>}{l.price}</span>
-                </Link>
-              </li>
-            ))}
+                  <span className="r-hero__price">{!l.slug && <small>from </small>}{l.price}</span>
+                </>
+              );
+              return (
+                <li key={l.name}>
+                  {l.slug ? <ServiceLink slug={l.slug}>{inside}</ServiceLink> : <Link href="/prices#car-hire">{inside}</Link>}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
@@ -97,7 +108,7 @@ export default function Home() {
       <section id="pricing" className="r-section" aria-labelledby="pricing-title">
         <div className="r-section__head">
           <h2 id="pricing-title" className="r-h2">Every lesson, every price.</h2>
-          <p>Choose one to see open times, Monday to Saturday, 8am to 6pm. No hidden fees.</p>
+          <p>{BOOKING_ON ? "Choose one to see open times" : "Choose one to ask Conor about it on WhatsApp"}, Monday to Saturday, 8am to 6pm. No hidden fees.</p>
         </div>
         <PriceTable />
       </section>
@@ -116,7 +127,7 @@ export default function Home() {
 
       {/* ── Process ────────────────────────────────────────────────────────── */}
       <section id="process" className="r-steps" aria-labelledby="process-title">
-        <h2 id="process-title" className="r-h2">Booked in three steps.</h2>
+        <h2 id="process-title" className="r-h2">{BOOKING_ON ? "Booked in three steps." : "Three steps to your first lesson."}</h2>
         <ol role="list">
           {STEPS.map((s) => (
             <li key={s.title}>
@@ -143,8 +154,8 @@ export default function Home() {
         <FlipPlate />
         <div>
           <Painted as="h2" id="close-title" lines={["Next plate: N"]} />
-          <p>Pick a time on the live calendar and pay online.</p>
-          <Link href="/book" className="r-btn r-btn--lg">Book a lesson</Link>
+          <p>{BOOKING_ON ? "Pick a time on the live calendar and pay online." : "Message, call or email Conor to get started."}</p>
+          <Link href={MAIN_CTA.href} className="r-btn r-btn--lg">{MAIN_CTA.label}</Link>
         </div>
       </section>
 

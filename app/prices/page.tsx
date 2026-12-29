@@ -1,6 +1,8 @@
 // app/prices/page.tsx
 import Link from "next/link";
 import FAQ from "@/components/FAQ";
+import { BOOKING_ON, EDT_PAYMENTS } from "@/components/road/booking";
+import ServiceLink from "@/components/road/ServiceLink";
 import Band from "@/components/road/Band";
 import RedClose from "@/components/road/RedClose";
 import { SERVICES, formatPrice, type ServiceSlug } from "@/lib/pricing";
@@ -17,6 +19,8 @@ type PriceRow = {
 
 const p = (slug: ServiceSlug) => formatPrice(SERVICES[slug].pricePence);
 
+const [first, second] = EDT_PAYMENTS.map(formatPrice);
+
 const PRIMARY: PriceRow[] = [
   {
     title: "Standard Lesson",
@@ -24,7 +28,7 @@ const PRIMARY: PriceRow[] = [
     price: p("standard"),
     unit: "per hour",
     service: "standard",
-    note: "Evening and weekend slots on request, limited availability.",
+    note: "Evening and weekend lessons on request, limited availability.",
   },
   {
     title: "Pre-Test Lesson",
@@ -53,7 +57,7 @@ const EDT_OPTIONS: PriceRow[] = [
   },
   {
     title: "EDT Bundle, 12 lessons",
-    description: "Full EDT programme paid up front. Personal booking link emailed instantly. Valid 12 months.",
+    description: `Full EDT programme paid up front. ${BOOKING_ON ? "Personal booking link emailed instantly. " : ""}Valid 12 months.`,
     price: p("edt-bundle"),
     unit: `${formatPrice(Math.round(SERVICES["edt-bundle"].pricePence / 12))} / hour`,
     service: "edt-bundle",
@@ -61,9 +65,11 @@ const EDT_OPTIONS: PriceRow[] = [
   },
   {
     title: "EDT Bundle, split payment",
-    description: `Pay ${p("edt-split")} now for lessons 1 to 6. Pay ${p("edt-split")} again before lessons 7 to 12.`,
-    price: `${p("edt-split")} × 2`,
-    unit: `${formatPrice(SERVICES["edt-split"].pricePence * 2)} total`,
+    description: BOOKING_ON
+      ? `Pay ${p("edt-split")} now for lessons 1 to 6. Pay ${p("edt-split")} again before lessons 7 to 12.`
+      : `Pay ${first} on the first lesson and ${second} on the 7th.`,
+    price: BOOKING_ON ? `${p("edt-split")} × 2` : `${first} + ${second}`,
+    unit: `${formatPrice(EDT_PAYMENTS[0] + EDT_PAYMENTS[1])} total`,
     service: "edt-split",
   },
 ];
@@ -102,15 +108,15 @@ function Group({ id, title, intro, rows }: { id: string; title: string; intro?: 
       <ul role="list">
         {rows.map((row) => (
           <li key={row.service}>
-            <Link href={`/book?service=${row.service}`} className="r-table__row r-table__row--full">
+            <ServiceLink slug={row.service} className="r-table__row r-table__row--full">
               <span className="r-table__name">
                 <span className="r-table__title">{row.title}{row.tag && <em className="r-tag">{row.tag}</em>}</span>
                 <small>{row.description}</small>
                 {row.note && <small>{row.note}</small>}
               </span>
               <span className="r-table__price">{row.price}<small>{row.unit}</small></span>
-              <span className="r-table__go">Book this</span>
-            </Link>
+              <span className="r-table__go">{BOOKING_ON ? "Book this" : "Ask about this"}</span>
+            </ServiceLink>
           </li>
         ))}
       </ul>
@@ -128,7 +134,7 @@ export default function PricesPage() {
   return (
     <div className="r-page">
       <Band lines={["Every price,", "up front"]}>
-        <p>Clear hourly rates and package deals. Pick one and pay securely online.</p>
+        <p>Clear hourly rates and package deals. {BOOKING_ON ? "Pick one and pay securely online." : "Pick one to ask Conor about it."}</p>
         <nav className="r-jump" aria-label="Jump to">
           <a href="#lessons">Lessons</a>
           <a href="#edt">EDT programmes</a>
@@ -161,8 +167,8 @@ export default function PricesPage() {
         <FAQ />
       </div>
 
-      <RedClose id="close-title" lines={["Ready to", "book?"]}>
-        <p>Pick your lesson, choose a slot, pay securely online.</p>
+      <RedClose id="close-title" lines={["Ready to", BOOKING_ON ? "book?" : "start?"]}>
+        <p>{BOOKING_ON ? "Pick your lesson, choose a slot, pay securely online." : "Tell Conor what you need and when suits you."}</p>
       </RedClose>
     </div>
   );

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import LaneArrow from "@/components/road/LaneArrow";
 import Painted from "@/components/road/Painted";
+import { MAIN_CTA } from "@/components/road/booking";
 
 export default function NotFound() {
   return (
@@ -12,7 +13,7 @@ export default function NotFound() {
         <p>This page could not be found.</p>
         <div className="r-actions">
           <Link href="/" className="r-btn r-btn--lg">Back to home</Link>
-          <Link href="/book" className="r-btn r-btn--white r-btn--lg">Book a lesson</Link>
+          <Link href={MAIN_CTA.href} className="r-btn r-btn--white r-btn--lg">{MAIN_CTA.label}</Link>
         </div>
       </div>
     </section>
