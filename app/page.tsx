@@ -1,39 +1,42 @@
 // app/page.tsx
 import Link from "next/link";
-import Image from "next/image";
-import Testimonials from "@/components/Testimonials";
-import AreasCovered from "@/components/AreasCovered";
-import HowItWorks from "@/components/HowItWorks";
-import PricingPreview from "@/components/PricingPreview";
 import StickyCTA from "@/components/StickyCTA";
-
-function IconCheck() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="currentColor">
-      <path d="M20.285 6.707a1 1 0 0 1 0 1.414l-9.9 9.9a1 1 0 0 1-1.414 0l-5.257-5.257a1 1 0 1 1 1.414-1.414l4.55 4.55 9.193-9.193a1 1 0 0 1 1.414 0Z" />
-    </svg>
-  );
-}
-
-function LogoVisual() {
-  return (
-    <div className="aspect-video w-full rounded-xl bg-gradient-to-br from-red-50 to-gray-50 grid place-items-center">
-      <Image
-        src="/Logo.jpg"
-        alt="The Driving School Dublin Logo"
-        width={400}
-        height={400}
-        priority
-        className="rounded-lg"
-      />
-    </div>
-  );
-}
+import ReviewCarousel from "@/components/ReviewCarousel";
+import RotatingWord from "@/components/RotatingWord";
+import FlipPlate from "@/components/lton/FlipPlate";
+import { Star } from "@/components/lton/Icons";
+import Horizon from "@/components/road/Horizon";
+import LaneArrow from "@/components/road/LaneArrow";
+import Painted from "@/components/road/Painted";
+import PriceTable from "@/components/road/PriceTable";
+import ServiceLink from "@/components/road/ServiceLink";
+import { BOOKING_ON, MAIN_CTA } from "@/components/road/booking";
+import { SERVICES, formatPrice, type ServiceSlug } from "@/lib/pricing";
 
 export const metadata = {
   title: "Driving Lessons Dublin | RSA-Approved ADI | The Driving School Dublin",
-  description: "Professional driving lessons across Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Book your lesson today.",
+  description:
+    "Professional driving lessons across Dublin. RSA-approved ADI, manual & automatic, EDT packages, pre-test sessions. Flexible scheduling. Get in touch today.",
 };
+
+const GOOGLE_REVIEWS_URL = "https://share.google/Gz174ck7VeSpDSx5L";
+
+const LANE: { slug?: ServiceSlug; name: string; detail: string; price: string }[] = [
+  { slug: "edt-bundle", name: "All 12 EDT lessons", detail: BOOKING_ON ? "Paid once, booked as you go" : "One payment for all of EDT", price: formatPrice(SERVICES["edt-bundle"].pricePence) },
+  { slug: "pre-test", name: "Pre-test lesson", detail: "Mock test route", price: formatPrice(SERVICES["pre-test"].pricePence) },
+  { slug: "standard", name: "One lesson", detail: "60 minutes", price: formatPrice(SERVICES.standard.pricePence) },
+  { name: "Car for your test", detail: "Three options", price: formatPrice(SERVICES["car-hire-centre"].pricePence) },
+];
+
+const STEPS = BOOKING_ON ? [
+  { title: "Pick your lesson", desc: "A standard hour, all of EDT, a pre-test lesson, or a car for test day." },
+  { title: "Pick a time", desc: "Every open slot is on the live calendar. Choose the one that suits you." },
+  { title: "Pay and you're booked", desc: "Pay securely online and your confirmation arrives by email." },
+] : [
+  { title: "Pick your lesson", desc: "A standard hour, all of EDT, a pre-test lesson, or a car for test day." },
+  { title: "Message Conor", desc: "WhatsApp is quickest. You can also call, email or use the contact form." },
+  { title: "Agree a time", desc: "Tell Conor when suits you and settle on a day and time together." },
+];
 
 export default function Home() {
   const jsonLd = {
@@ -48,128 +51,115 @@ export default function Home() {
       addressLocality: "Dublin",
       addressCountry: "IE",
     },
-    areaServed: {
-      "@type": "City",
-      name: "Dublin",
-    },
+    areaServed: { "@type": "City", name: "Dublin" },
     priceRange: "€€",
     openingHours: "Mo-Sa 08:00-18:00",
   };
 
   return (
-    <>
-      <section className="space-y-16">
-        {/* Hero Section */}
-        <div className="grid gap-10 lg:grid-cols-2 items-center">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
-              Professional <span className="text-red-600">driving lessons</span> in Dublin
-            </h1>
-            <p className="mt-4 text-lg text-gray-700 leading-7">
-              RSA-approved ADI with years of experience helping learners pass their test. 
-              Structured lessons, flexible scheduling, and expert guidance for manual and automatic drivers.
+    <div className="r-page">
+      {/* ── The road: who he is on the left, the lessons in the red lane ── */}
+      <section className="r-hero" aria-labelledby="hero-title">
+        <div className="r-hero__lane">
+          <Painted as="h1" id="hero-title" lines={["Taught by", "a former", "tester"]} />
+          <div className="r-hero__say">
+            <p>
+              <strong>Conor worked as an RSA driving tester</strong> at Dún Laoghaire, Tallaght
+              and the old Churchtown centre. Now he&apos;s your instructor.
             </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn-primary">
-                Contact us
-              </Link>
-              <Link href="/prices" className="btn-outline">
-                View prices
-              </Link>
-            </div>
-
-            {/* Benefit bullets */}
-            <ul className="mt-8 space-y-2 text-sm text-gray-800">
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>RSA-approved ADI • Manual (instructor&apos;s car) & Automatic (your car)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>Flexible weekday & evening slots</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>EDT programmes • Pre-test specialists</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>Dublin test routes: Tallaght, Dún Laoghaire</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>Local pick-up • Dual-control vehicles</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <IconCheck />
-                <span>Refresher lessons for nervous or returning drivers</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="card">
-            <LogoVisual />
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div className="kpi">
-                <span className="icon-bubble"><IconCheck /></span>
-                <h3 className="kpi-title">RSA‑approved ADI</h3>
-                <p className="kpi-sub">Qualified, experienced instructors.</p>
-              </div>
-              <div className="kpi">
-                <span className="icon-bubble"><IconCheck /></span>
-                <h3 className="kpi-title">Pre‑test specialists</h3>
-                <p className="kpi-sub">Tallaght & Dún Laoghaire routes.</p>
-              </div>
-              <div className="kpi">
-                <span className="icon-bubble"><IconCheck /></span>
-                <h3 className="kpi-title">Flexible scheduling</h3>
-                <p className="kpi-sub">Early mornings, Weekday & evening lessons available.</p>
-              </div>
-            </div>
+            <p className="r-hero__pass">
+              <span className="sr-only">Pass your test confidently, calmly, stress-free.</span>
+              <span aria-hidden="true">
+                Pass your test <RotatingWord words={["confidently.", "calmly.", "stress-free."]} intervalMs={2600} />
+              </span>
+            </p>
+            <a className="r-rating" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+              5.0
+              <span className="r-stars" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={19} />)}
+              </span>
+              <span className="r-rating__src">64 Google reviews</span>
+            </a>
           </div>
         </div>
 
-        {/* How It Works */}
-        <HowItWorks />
-
-        {/* Pricing Preview */}
-        <PricingPreview />
-
-        {/* Testimonials */}
-        <Testimonials />
-
-        {/* Areas Covered */}
-        <AreasCovered />
-
-        {/* Final CTA Banner */}
-        <div className="rounded-2xl border bg-gradient-to-br from-red-50 to-gray-50 p-8 md:p-12 text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight mb-4">
-            Ready to start your driving journey?
-          </h2>
-          <p className="text-gray-700 mb-6 max-w-2xl mx-auto">
-            Contact us today to arrange your first lesson.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/contact" className="btn-primary">
-              Contact us
-            </Link>
-            <a
-              href="https://wa.me/353860235666?text=Hi!%20I'd%20like%20to%20arrange%20a%20driving%20lesson."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline"
-            >
-              WhatsApp us
-            </a>
-            <a href="tel:+353860235666" className="btn-outline">
-              Call us
-            </a>
-          </div>
+        <div className="r-hero__book">
+          <Painted as="h2" lines={[BOOKING_ON ? "Book" : "Lessons"]} />
+          <ul role="list">
+            {LANE.map((l) => {
+              const inside = (
+                <>
+                  <LaneArrow turn={!l.slug} />
+                  <span className="r-hero__name">{l.name}<small>{l.detail}</small></span>
+                  <span className="r-hero__price">{!l.slug && <small>from </small>}{l.price}</span>
+                </>
+              );
+              return (
+                <li key={l.name}>
+                  {l.slug ? <ServiceLink slug={l.slug}>{inside}</ServiceLink> : <Link href="/prices#car-hire">{inside}</Link>}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* Sticky Mobile CTA */}
+      {/* ── Prices ─────────────────────────────────────────────────────────── */}
+      <section id="pricing" className="r-section" aria-labelledby="pricing-title">
+        <div className="r-section__head">
+          <h2 id="pricing-title" className="r-h2">Every lesson, every price.</h2>
+          <p>{BOOKING_ON ? "Choose one to see open times" : "Choose one to ask Conor about it on WhatsApp"}, Monday to Saturday, 8am to 6pm. No hidden fees.</p>
+        </div>
+        <PriceTable />
+      </section>
+
+      {/* ── Test centres ───────────────────────────────────────────────────── */}
+      <section className="r-cred" aria-labelledby="cred-title">
+        <div className="r-cred__say">
+          <h2 id="cred-title" className="r-h2">He used to conduct the test here.</h2>
+          <p>
+            Now he&apos;s an RSA-approved instructor, and he prepares you for it.{" "}
+            <Link href="/about" className="r-link">More about Conor</Link>
+          </p>
+        </div>
+        <Horizon />
+      </section>
+
+      {/* ── Process ────────────────────────────────────────────────────────── */}
+      <section id="process" className="r-steps" aria-labelledby="process-title">
+        <h2 id="process-title" className="r-h2">{BOOKING_ON ? "Booked in three steps." : "Three steps to your first lesson."}</h2>
+        <ol role="list">
+          {STEPS.map((s) => (
+            <li key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ── Reviews ────────────────────────────────────────────────────────── */}
+      <section id="reviews" className="r-section r-said" aria-labelledby="reviews-title">
+        <div>
+          <span className="r-stars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={30} />)}
+          </span>
+          <h2 id="reviews-title" className="r-h3">Rated 5.0 from 64 Google reviews</h2>
+        </div>
+        <ReviewCarousel />
+      </section>
+
+      {/* ── L to N ─────────────────────────────────────────────────────────── */}
+      <section className="r-close" aria-labelledby="close-title">
+        <FlipPlate />
+        <div>
+          <Painted as="h2" id="close-title" lines={["Next plate: N"]} />
+          <p>{BOOKING_ON ? "Pick a time on the live calendar and pay online." : "Message, call or email Conor to get started."}</p>
+          <Link href={MAIN_CTA.href} className="r-btn r-btn--lg">{MAIN_CTA.label}</Link>
+        </div>
+      </section>
+
+      {/* Sticky mobile bottom bar */}
       <StickyCTA />
 
       {/* JSON-LD */}
@@ -177,6 +167,6 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </>
+    </div>
   );
 }

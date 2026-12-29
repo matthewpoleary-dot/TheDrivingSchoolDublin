@@ -1,5 +1,35 @@
 // app/about/page.tsx
-import Image from "next/image";
+import Link from "next/link";
+import PhotoSlot from "@/components/lton/PhotoSlot";
+import { MAIN_CTA } from "@/components/road/booking";
+import Band from "@/components/road/Band";
+import Horizon from "@/components/road/Horizon";
+import { photo } from "@/components/lton/photos";
+
+// Fills itself once /public/photos/conor.jpg exists (see DESIGN.md).
+const CONOR_PHOTO = photo("conor.jpg");
+
+const CENTRES = [
+  {
+    name: "Dún Laoghaire",
+    text: "Every route, every junction, every common slip-up: he knows the lot.",
+  },
+  {
+    name: "Tallaght",
+    text: "Tested out of Tallaght too. He knows the routes, the traffic patterns, and what the examiners are watching for.",
+  },
+  {
+    name: "The old Churchtown centre",
+    text: "He also worked at the old Churchtown test centre.",
+  },
+];
+
+const HIGHLIGHTS = [
+  "Patient, structured instruction",
+  "Manual lessons in dual-control instructor car",
+  "Specialist in EDT and pre-tests",
+  "Flexible scheduling across South Dublin",
+];
 
 export default function About() {
   const jsonLd = {
@@ -14,84 +44,78 @@ export default function About() {
       addressLocality: "Dublin",
       addressCountry: "IE",
     },
-    areaServed: {
-      "@type": "City",
-      name: "Dublin",
-    },
+    areaServed: { "@type": "City", name: "Dublin" },
     priceRange: "€€",
   };
 
   return (
-    <>
-      <section className="mx-auto max-w-6xl space-y-12">
-      {/* Hero heading */}
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          About <span className="text-red-600">Us</span>
-        </h1>
-        <p className="text-lg text-gray-700 max-w-2xl mx-auto">
-          Meet Conor – your RSA-approved ADI and former driving tester, with years
-          of experience helping learners succeed across Dublin.
+    <div className="r-page">
+      <Band lines={["Meet", "Conor"]} wide>
+        <p>
+          Your RSA-approved ADI, and a former driving tester at Dún Laoghaire, Tallaght and
+          the old Churchtown centre. He knows the routes inside out.
         </p>
-      </div>
+      </Band>
 
-      {/* Instructor bio card */}
-      <div className="grid md:grid-cols-2 gap-10 items-center bg-white shadow-md rounded-2xl p-8">
-        {/* Text */}
-        <div className="space-y-5">
-          <h2 className="text-2xl font-bold">Meet Your ADI – Conor</h2>
-          <p className="text-gray-700 leading-relaxed">
-            Conor is a highly experienced Approved Driving Instructor (ADI) and
-            former RSA driving tester. Having worked in test centres across{" "}
-            <strong>Tallaght</strong>, <strong>Dún Laoghaire</strong>, and the old{" "}
-            <strong>Churchtown</strong> test centre, he brings deep insight into what
-            examiners look for on the day of your test.
-          </p>
-          <p className="text-gray-700 leading-relaxed">
-            With years of experience in the industry, Conor combines professional
-            standards with a calm, supportive teaching style. His background as an
-            ex-tester means every lesson is focused not just on safe driving, but also
-            on preparing you to succeed under exam conditions.
-          </p>
-          <p className="text-gray-700 leading-relaxed">
-            Whether you’re completing your <strong>EDT programme</strong>, booking{" "}
-            <strong>pre-test lessons</strong>, or looking for refresher sessions,
-            Conor tailors each lesson to your goals and confidence level.
-          </p>
+      {/* ── Bio ─────────────────────────────────────────────────────────── */}
+      <section className="r-section r-side" aria-labelledby="bio-title">
+        <div className="r-side__head">
+          {CONOR_PHOTO && (
+            <PhotoSlot
+              className="r-portrait"
+              src={CONOR_PHOTO}
+              alt="Conor, RSA-approved driving instructor"
+              wants="Portrait of Conor, /public/photos/conor.jpg"
+            />
+          )}
+          <h2 id="bio-title" className="r-h2">An ex-tester in the seat beside you.</h2>
+        </div>
 
-          {/* Highlights grid */}
-          <div className="grid sm:grid-cols-2 gap-4 mt-6">
-            <div className="p-4 bg-gray-50 rounded-lg text-gray-800">
-              ✓ Patient, structured instruction
-            </div>
-            <div className="p-4 bg-gray-50 rounded-lg text-gray-800">
-              ✓ Manual lessons in dual-control instructor car
-            </div>
-            <div className="p-4 bg-gray-50 rounded-lg text-gray-800">
-              ✓ Specialist in EDT and pre-tests
-            </div>
-            <div className="p-4 bg-gray-50 rounded-lg text-gray-800">
-              ✓ Flexible scheduling across South Dublin
-            </div>
+        <div className="r-story">
+          <p>
+            Conor is an Approved Driving Instructor (ADI) and a former RSA driving tester.
+            Having worked in test centres across Tallaght, Dún Laoghaire and the old
+            Churchtown centre, he knows exactly what examiners look for on the day.
+          </p>
+          <p>
+            He pairs professional standards with a calm, supportive teaching style. Every
+            lesson builds safe driving and gets you ready to perform under test conditions.
+          </p>
+          <p>
+            Whether you&apos;re completing your EDT programme, taking pre-test lessons or
+            coming back for a refresher, each lesson is shaped around your goals and your
+            confidence.
+          </p>
+          <ul role="list">
+            {HIGHLIGHTS.map((h) => <li key={h}>{h}</li>)}
+          </ul>
+          <div className="r-actions">
+            <Link href={MAIN_CTA.href} className="r-btn r-btn--lg">{MAIN_CTA.label}</Link>
+            <Link href="/prices" className="r-btn r-btn--line r-btn--lg">View prices</Link>
           </div>
         </div>
-
-        {/* Image */}
-        <div className="rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center h-96">
-          <Image
-            src="/instructor-placeholder.jpg"
-            alt="ADI Conor"
-            width={450}
-            height={450}
-            className="object-cover h-full w-full"
-          />
-        </div>
-      </div>
       </section>
+
+      {/* ── Test centres ────────────────────────────────────────────────── */}
+      <section className="r-cred" aria-labelledby="centres-title">
+        <div className="r-cred__say">
+          <h2 id="centres-title" className="r-h2">He used to conduct the test here.</h2>
+        </div>
+        <Horizon />
+        <dl className="r-centres">
+          {CENTRES.map((c) => (
+            <div key={c.name}>
+              <dt>{c.name}</dt>
+              <dd>{c.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </>
+    </div>
   );
 }

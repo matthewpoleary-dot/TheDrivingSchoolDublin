@@ -1,51 +1,50 @@
 // app/api/admin/bookings/[id]/route.ts
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import Stripe from "stripe";
+import { supabaseServer } from "@/lib/supabase-server";
+import { requireAdmin } from "@/lib/auth";
 import { emailOnStatusChange } from "@/lib/email";
+import { dublinLocalToUtcISO } from "@/lib/time";
+import { deleteCalendarEvent } from "@/lib/google-calendar";
 
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+type PatchBody = { payment_status?: "cancelled" | "refunded" };
 
-type Status = "cancelled" | "completed";
-type PatchBody = { status?: Status };
-
-function unauthorized() {
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-}
-
-function errToString(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
-  try {
-    return JSON.stringify(err);
-  } catch {
-    return "Server error";
+// Free the slot and take the lesson out of the instructor's Google Calendar.
+async function releaseBooking(booking: { slot_id: string | null; google_calendar_event_id: string | null }) {
+  if (booking.slot_id) {
+    await supabaseServer
+      .from("availability_slots")
+      .update({ is_booked: false, booking_id: null })
+      .eq("id", booking.slot_id);
+  }
+  if (booking.google_calendar_event_id) {
+    await deleteCalendarEvent(booking.google_calendar_event_id);
   }
 }
 
-// Next.js 15: params must be awaited.
 export async function PATCH(
   req: Request,
   ctx: { params: Promise<{ id: string }> }
 ) {
   try {
-    const hdr = req.headers.get("authorization") || req.headers.get("Authorization");
-    const token = hdr?.startsWith("Bearer ") ? hdr.slice(7) : null;
-    if (!token || token !== ADMIN_TOKEN) return unauthorized();
+    await requireAdmin(req);
 
-    const { id } = await ctx.params; // ✅ await params
+    const { id } = await ctx.params;
     const body = (await req.json()) as PatchBody;
-    const newStatus = body.status;
+    const newStatus = body.payment_status;
 
-    if (!newStatus || !["cancelled", "completed"].includes(newStatus)) {
+    if (!newStatus || !["cancelled", "refunded"].includes(newStatus)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
-    // Fetch booking for email context
-    const { data: booking, error: bErr } = await supabase
+    // Fetch booking with slot details and stripe fields
+    const { data: booking, error: bErr } = await supabaseServer
       .from("bookings")
-      .select(
-        "id, service_id, starts_at, ends_at, client_name, client_email, client_phone"
-      )
+      .select(`
+        id, service_type, customer_name, customer_email, customer_phone, slot_id,
+        payment_status, stripe_payment_intent, stripe_refund_id, amount_pence, google_calendar_event_id,
+        slot:availability_slots(date, start_time)
+      `)
       .eq("id", id)
       .single();
 
@@ -53,43 +52,115 @@ export async function PATCH(
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    // Fetch service name
-    const { data: svc } = await supabase
-      .from("services")
-      .select("name")
-      .eq("id", booking.service_id)
-      .single();
+    // Handle refund flow
+    if (newStatus === "refunded") {
+      // Idempotency: already refunded
+      if (booking.payment_status === "refunded") {
+        return NextResponse.json({ ok: true, idempotent: true });
+      }
 
-    // Update status
-    const { error: uErr } = await supabase
-      .from("bookings")
-      .update({ status: newStatus })
-      .eq("id", id);
+      if (!booking.stripe_payment_intent) {
+        return NextResponse.json(
+          { error: "Cannot refund: no payment intent on record. Was this booking paid via Stripe?" },
+          { status: 400 }
+        );
+      }
 
-    if (uErr) {
-      return NextResponse.json({ error: uErr.message }, { status: 500 });
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return NextResponse.json({ error: "Stripe is not configured" }, { status: 503 });
+      }
+
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2025-07-30.basil",
+      });
+
+      let refund: Stripe.Refund;
+      try {
+        refund = await stripe.refunds.create(
+          { payment_intent: booking.stripe_payment_intent },
+          { idempotencyKey: `refund-${id}` }
+        );
+      } catch (e: unknown) {
+        const stripeErr = e as Stripe.errors.StripeError;
+        if (stripeErr?.code === "charge_already_refunded") {
+          // Treat as success — refund already happened in Stripe
+          await supabaseServer
+            .from("bookings")
+            .update({ payment_status: "refunded" })
+            .eq("id", id);
+        } else {
+          return NextResponse.json(
+            { error: stripeErr?.message ?? "Stripe refund failed" },
+            { status: 402 }
+          );
+        }
+        await releaseBooking(booking);
+        return NextResponse.json({ ok: true });
+      }
+
+      // Update DB with refund result
+      const { error: uErr } = await supabaseServer
+        .from("bookings")
+        .update({ payment_status: "refunded", stripe_refund_id: refund.id })
+        .eq("id", id);
+
+      if (uErr) return NextResponse.json({ error: uErr.message }, { status: 500 });
+
+      await releaseBooking(booking);
+
+      // Send cancellation email (refund = cancelled from customer perspective)
+      const slot = Array.isArray(booking.slot) ? (booking.slot[0] ?? null) : (booking.slot as { date: string; start_time: string } | null);
+      const startsAtISO = slot ? dublinLocalToUtcISO(slot.date, slot.start_time) : new Date().toISOString();
+
+      emailOnStatusChange({
+        bookingId: booking.id,
+        status: "cancelled",
+        serviceName: booking.service_type,
+        startsAtISO,
+        client: {
+          name: booking.customer_name,
+          email: booking.customer_email,
+          phone: booking.customer_phone ?? null,
+        },
+      }).catch((err: unknown) => {
+        console.error("emailOnStatusChange failed:", err instanceof Error ? err.message : err);
+      });
+
+      return NextResponse.json({ ok: true, refund_id: refund.id });
     }
 
-    // Fire-and-forget emails
+    // Handle cancellation flow
+    const { error: uErr } = await supabaseServer
+      .from("bookings")
+      .update({ payment_status: newStatus })
+      .eq("id", id);
+
+    if (uErr) return NextResponse.json({ error: uErr.message }, { status: 500 });
+
+    if (newStatus === "cancelled") await releaseBooking(booking);
+
+    // Send status change emails
+    const slot = Array.isArray(booking.slot) ? (booking.slot[0] ?? null) : (booking.slot as { date: string; start_time: string } | null);
+    const startsAtISO = slot ? dublinLocalToUtcISO(slot.date, slot.start_time) : new Date().toISOString();
+
     emailOnStatusChange({
       bookingId: booking.id,
-      newStatus,
-      serviceName: svc?.name ?? "Lesson",
-      startsAtISO: booking.starts_at,
+      status: newStatus as "cancelled",
+      serviceName: booking.service_type,
+      startsAtISO,
       client: {
-        name: booking.client_name,
-        email: booking.client_email,
-        phone: booking.client_phone ?? null,
+        name: booking.customer_name,
+        email: booking.customer_email,
+        phone: booking.customer_phone ?? null,
       },
     }).catch((err: unknown) => {
-      console.error("emailOnStatusChange failed:", errToString(err));
+      console.error("emailOnStatusChange failed:", err instanceof Error ? err.message : err);
     });
 
     return NextResponse.json({ ok: true });
-  } catch (err: unknown) {
-    return NextResponse.json(
-      { error: errToString(err) },
-      { status: 500 }
-    );
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : "Server error";
+    if (msg === "Unauthorized") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
